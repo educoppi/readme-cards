@@ -1,0 +1,49 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Real data (default options)
+        id: real
+        uses: ./
+        with:
+          username: ${{ github.repository_owner }}
+          output: out/real.svg
+          commit: 'false'
+
+      - name: Custom options
+        uses: ./
+        with:
+          output: out/custom.svg
+          langs_count: '3'
+          exclude_langs: 'HTML'
+          title_stats: 'Estatísticas'
+          title_langs: 'Linguagens'
+          labels: 'Estrelas,Repositórios,Seguidores,Seguindo'
+          accent: '#b191ff'
+          glow_secondary: '#00d4aa'
+          commit: 'false'
+
+      - name: Check output
+        run: |
+          test -s out/real.svg && test -s out/custom.svg
+          grep -q '<svg' out/real.svg
+          grep -q 'ESTATÍSTICAS' out/custom.svg
+          echo "path=${{ steps.real.outputs.path }} changed=${{ steps.real.outputs.changed }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cards
+          path: out/

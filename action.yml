@@ -1,0 +1,138 @@
+name: 'README Stats Glow'
+description: 'Generate an animated GitHub stats card (SVG) with glowing gradients for your profile README.'
+author: 'Eduardo Coppi'
+branding:
+  icon: 'bar-chart-2'
+  color: 'red'
+
+inputs:
+  username:
+    description: 'GitHub user to build the card for. Defaults to the repository owner.'
+    required: false
+    default: ${{ github.repository_owner }}
+  token:
+    description: 'Token used to read the GitHub API (avoids rate limits). The default GITHUB_TOKEN is enough.'
+    required: false
+    default: ${{ github.token }}
+  output:
+    description: 'Where to write the SVG, relative to the repository root.'
+    required: false
+    default: 'assets/stats.svg'
+  langs_count:
+    description: 'How many languages to show (1-8).'
+    required: false
+    default: '5'
+  exclude_langs:
+    description: 'Comma-separated languages to ignore, e.g. "HTML,CSS".'
+    required: false
+    default: ''
+  include_forks:
+    description: 'Count languages from forked repositories too.'
+    required: false
+    default: 'false'
+  font_path:
+    description: 'Path (in your repository) to a custom .ttf/.otf/.woff/.woff2 font. Defaults to Bebas Neue (OFL).'
+    required: false
+    default: ''
+  title_stats:
+    description: 'Title of the stats column.'
+    required: false
+    default: 'GitHub Stats'
+  title_langs:
+    description: 'Title of the languages column.'
+    required: false
+    default: 'Most Used Languages'
+  labels:
+    description: 'The 4 stat names, comma-separated, in this order: stars, repos, followers, following.'
+    required: false
+    default: 'Stars Earned,Public Repos,Followers,Following'
+  accent:
+    description: 'Accent color: title underlines and border.'
+    required: false
+    default: '#e83151'
+  glow_primary:
+    description: 'Top-left glow color. Defaults to the accent color.'
+    required: false
+    default: ''
+  glow_secondary:
+    description: 'Bottom-right glow color.'
+    required: false
+    default: '#147de5'
+  background:
+    description: 'Card background color.'
+    required: false
+    default: '#141414'
+  text_color:
+    description: 'Main text color.'
+    required: false
+    default: '#ffffff'
+  muted_color:
+    description: 'Secondary text color (labels, percentages).'
+    required: false
+    default: '#9a9a9a'
+  commit:
+    description: 'Commit and push the SVG when it changes. Set to "false" to only generate it.'
+    required: false
+    default: 'true'
+  commit_message:
+    description: 'Commit message used when the card changes.'
+    required: false
+    default: 'chore: update GitHub stats card'
+
+outputs:
+  path:
+    description: 'Absolute path of the generated SVG.'
+    value: ${{ steps.generate.outputs.path }}
+  changed:
+    description: '"true" when the SVG changed (and was committed, if commit is enabled).'
+    value: ${{ steps.commit.outputs.changed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: generate
+      shell: bash
+      run: |
+        node "$GITHUB_ACTION_PATH/src/generate.mjs"
+        echo "path=$GITHUB_WORKSPACE/$OUTPUT" >> "$GITHUB_OUTPUT"
+      env:
+        USERNAME: ${{ inputs.username }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        OUTPUT: ${{ inputs.output }}
+        LANGS_COUNT: ${{ inputs.langs_count }}
+        EXCLUDE_LANGS: ${{ inputs.exclude_langs }}
+        INCLUDE_FORKS: ${{ inputs.include_forks }}
+        FONT_PATH: ${{ inputs.font_path }}
+        TITLE_STATS: ${{ inputs.title_stats }}
+        TITLE_LANGS: ${{ inputs.title_langs }}
+        LABELS: ${{ inputs.labels }}
+        ACCENT: ${{ inputs.accent }}
+        GLOW_PRIMARY: ${{ inputs.glow_primary }}
+        GLOW_SECONDARY: ${{ inputs.glow_secondary }}
+        BACKGROUND: ${{ inputs.background }}
+        TEXT_COLOR: ${{ inputs.text_color }}
+        MUTED_COLOR: ${{ inputs.muted_color }}
+
+    - id: commit
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        if [ -z "$(git status --porcelain -- "$OUTPUT")" ]; then
+          echo "readme-stats: card unchanged"
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        echo "changed=true" >> "$GITHUB_OUTPUT"
+        if [ "$COMMIT" != "true" ]; then
+          echo "readme-stats: card changed (commit disabled)"
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -- "$OUTPUT"
+        git commit -m "$COMMIT_MESSAGE"
+        git push
+      env:
+        OUTPUT: ${{ inputs.output }}
+        COMMIT: ${{ inputs.commit }}
+        COMMIT_MESSAGE: ${{ inputs.commit_message }}
