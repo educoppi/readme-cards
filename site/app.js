@@ -23,7 +23,7 @@ if (!shared) {
   }</div>`
   throw new Error('readme-cards: src/render.mjs not found (serve the site with node scripts/serve.mjs)')
 }
-const { ALIGNS, CARD_ONLY_INPUTS, DEMO_BYTES, fontFace, INPUT_DEFAULTS, renderCard, resolveOptions, toPercentages, FONTS, LAYOUTS, PATTERNS, THEMES } = shared
+const { ALIGNS, CARD_ONLY_INPUTS, DEMO_BYTES, EFFECTS, fontFace, INPUT_DEFAULTS, renderCard, resolveOptions, SCENES, toPercentages, FONTS, LAYOUTS, PATTERNS, THEMES } = shared
 
 const DEFAULTS = { ...INPUT_DEFAULTS, exclude_langs: '' }
 const COLOR_KEYS = ['background', 'text_color', 'muted_color', 'accent', 'glow_primary', 'glow_secondary']
@@ -171,6 +171,10 @@ function fillSelects() {
   $('[data-input=theme_light]').innerHTML = opt('', t('c.none')) + themeOptions
   $('[data-input=layout]').innerHTML = Object.keys(LAYOUTS).map((k) => opt(k, t(`opt.${k}`))).join('')
   $('[data-input=pattern]').innerHTML = PATTERNS.map((k) => opt(k, t(`opt.${k}`))).join('')
+  $('[data-input=scene]').innerHTML = SCENES.map((k) => opt(k, t(`scene.${k}`))).join('')
+  $('#effects').innerHTML = EFFECTS.map(
+    (k) => `<label class="chip"><input type="checkbox" data-effect="${k}"><span>${t(`fx.${k}`)}</span></label>`,
+  ).join('')
   $('[data-input=font]').innerHTML = Object.entries(FONTS).map(([k, v]) => opt(k, v.name)).join('')
   $('[data-input=align]').innerHTML = ALIGNS.map((k) => opt(k, t(`opt.${k}`))).join('')
   $('[data-input=number_format]').innerHTML = opt('full', t('opt.numFull')) + opt('short', t('opt.numShort'))
@@ -196,6 +200,7 @@ function syncControls(options) {
   $('#count-out').textContent = options.langsCount
   for (const el of $$('[data-only]')) el.hidden = el.dataset.only !== state.inputs.card
   for (const b of $$('[data-card]')) b.classList.toggle('on', b.dataset.card === state.inputs.card)
+  for (const box of $$('[data-effect]')) box.checked = options.effects.includes(box.dataset.effect)
   const palette = currentOptions().palette
   for (const k of COLOR_KEYS) {
     const row = $(`[data-color=${k}]`)
@@ -214,6 +219,10 @@ function bindControls() {
   $('#controls').addEventListener('input', (e) => {
     const el = e.target
     if (el.type === 'color') return set(el.closest('[data-color]').dataset.color, el.value)
+    if (el.dataset.effect) {
+      // keep the order of the list, so the same choice always writes the same workflow
+      return set('effects', EFFECTS.filter((k) => $(`[data-effect=${k}]`).checked).join(','))
+    }
     const key = el.dataset.input
     if (!key) return
     if (el.type === 'checkbox') return set(key, String(el.hasAttribute('data-invert') ? !el.checked : el.checked))

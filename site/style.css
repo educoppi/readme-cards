@@ -116,6 +116,17 @@ output { color: var(--text); }
 .toggles { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
 .check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.mini { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { cursor: pointer; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 13px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); transition: all 0.15s;
+}
+.chip:hover span { color: var(--text); }
+.chip input:checked + span { background: #e8315122; border-color: var(--accent); color: var(--text); }
+.chip input:focus-visible + span { outline: 2px solid #e8315188; outline-offset: 1px; }
 .link { background: none; border: 0; padding: 0; color: #ff6f88; cursor: pointer; text-align: left; font-size: 13px; }
 
 .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
