@@ -10,6 +10,15 @@ permissions:
   contents: read
 
 jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test
+
   action:
     runs-on: ubuntu-latest
     steps:
@@ -36,11 +45,49 @@ jobs:
           glow_secondary: '#00d4aa'
           commit: 'false'
 
+      - name: Theme, font and layout
+        uses: ./
+        with:
+          output: out/themed.svg
+          theme: dracula
+          theme_light: paper
+          font: jetbrains-mono
+          layout: stats
+          number_format: short
+          pattern: grid
+          commit: 'false'
+
+      - name: Custom font file
+        uses: ./
+        with:
+          output: out/custom-font.svg
+          layout: langs
+          font_path: fonts/anton.woff2
+          font_scale: '0.8'
+          commit: 'false'
+
+      - name: Header card (default output path)
+        id: header
+        uses: ./
+        with:
+          card: header
+          name: 'Jane Doe'
+          title: 'Software Developer'
+          subtitle: 'Backend · Java · Spring Boot'
+          theme: midnight
+          commit: 'false'
+
       - name: Check output
         run: |
-          test -s out/real.svg && test -s out/custom.svg
+          test -s out/real.svg && test -s out/custom.svg && test -s out/themed.svg && test -s out/custom-font.svg
+          grep -q 'JANE DOE' assets/header.svg
+          test "${{ steps.header.outputs.path }}" = "$GITHUB_WORKSPACE/assets/header.svg"
+          cp assets/header.svg out/header.svg
           grep -q '<svg' out/real.svg
           grep -q 'ESTATÍSTICAS' out/custom.svg
+          grep -q 'prefers-color-scheme: light' out/themed.svg
+          ! grep -q 'MOST USED LANGUAGES' out/themed.svg
+          ! grep -q 'GITHUB STATS' out/custom-font.svg
           echo "path=${{ steps.real.outputs.path }} changed=${{ steps.real.outputs.changed }}"
 
       - uses: actions/upload-artifact@v4
