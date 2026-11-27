@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { demoData, INPUT_DEFAULTS, render, renderCard, renderHeader, resolveOptions } from '../src/render.mjs'
 import { textWidth } from '../src/metrics.mjs'
+import { EFFECTS, SCENES } from '../src/scenes.mjs'
 import { FONTS, LAYOUTS, PATTERNS, THEMES } from '../src/themes.mjs'
 
 const fontsDir = new URL('../fonts/', import.meta.url)
@@ -134,6 +135,38 @@ test('header shrinks a name that would not fit', () => {
 test('renderCard picks the card', () => {
   assert.match(renderCard(null, resolveOptions({ card: 'header', name: 'X' })), /viewBox="0 0 1200 340"/)
   assert.match(renderCard(demoData(), resolveOptions({})), /viewBox="0 0 1200 380"/)
+})
+
+test('every scene and effect renders on both cards and layouts', () => {
+  for (const scene of SCENES)
+    for (const effect of EFFECTS)
+      for (const [card, layout] of [['stats', 'full'], ['stats', 'stats'], ['header', 'full']]) {
+        const svg = renderCard(demoData(), resolveOptions({ card, layout, name: 'Ana', scene, effects: effect }))
+        assert.doesNotMatch(svg, /undefined|NaN|null|\[object|Infinity/, `${scene}/${effect}/${card}/${layout}`)
+        if (scene !== 'none') assert.match(svg, /class="scene"/)
+      }
+})
+
+test('scenes and effects are deterministic (no commits when nothing changed)', () => {
+  const inputs = { card: 'header', name: 'Ana', scene: 'city', effects: 'rain,snow,stars,fireflies,embers,binary' }
+  assert.equal(renderCard(null, resolveOptions(inputs)), renderCard(null, resolveOptions(inputs)))
+})
+
+test('effects can be combined, are validated and de-duplicated', () => {
+  assert.deepEqual(resolveOptions({ effects: ' Rain, fireflies ,rain' }).effects, ['rain', 'fireflies'])
+  assert.throws(() => resolveOptions({ effects: 'rain,lava' }), /effects must be/)
+  assert.throws(() => resolveOptions({ scene: 'beach' }), /scene must be one of/)
+  const svg = card({ effects: 'rain,snow' })
+  assert.match(svg, /id="rnA"/)
+  assert.match(svg, /id="snA"/)
+})
+
+test('without animations, scenes and effects stay but motion-only parts go', () => {
+  const svg = card({ scene: 'circuit', effects: 'rain', animations: 'false' })
+  assert.match(svg, /class="scene"/)
+  assert.match(svg, /id="rnA"/)
+  assert.doesNotMatch(svg, /@keyframes/)
+  assert.doesNotMatch(svg, /class="pulse"/)
 })
 
 test('a custom font ignores the font input', () => {

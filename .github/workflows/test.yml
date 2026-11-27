@@ -75,12 +75,16 @@ jobs:
           title: 'Software Developer'
           subtitle: 'Backend · Java · Spring Boot'
           theme: midnight
+          scene: city
+          effects: 'rain,fireflies'
           commit: 'false'
 
       - name: Check output
         run: |
           test -s out/real.svg && test -s out/custom.svg && test -s out/themed.svg && test -s out/custom-font.svg
           grep -q 'JANE DOE' assets/header.svg
+          grep -q 'class="scene"' assets/header.svg
+          grep -q 'id="rnA"' assets/header.svg
           test "${{ steps.header.outputs.path }}" = "$GITHUB_WORKSPACE/assets/header.svg"
           cp assets/header.svg out/header.svg
           grep -q '<svg' out/real.svg
