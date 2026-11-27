@@ -1,12 +1,12 @@
-# readme-stats
+# readme-cards
 
 [English](README.md) · **Português**
 
-Um card animado de estatísticas do GitHub para o README do seu perfil: fundo escuro com brilhos pulsando, seus principais números e as linguagens que você mais usa. Ele é gerado por uma GitHub Action **dentro do seu próprio repositório** e atualizado todo dia, sem depender de um servidor externo que pode cair ou estourar o limite de requisições.
+Card animado de **estatísticas do GitHub** (GitHub stats) e **header de perfil** para o README do seu perfil: brilhos pulsando, seus principais números, as linguagens que você mais usa e um banner combinando com o seu nome. Ele é gerado por uma GitHub Action **dentro do seu próprio repositório** e atualizado todo dia, sem depender de um servidor externo que pode cair ou estourar o limite de requisições.
 
 ![Card de exemplo](examples/preview.svg)
 
-**[Abra o editor](https://educoppi.github.io/readme-stats/)** para escolher tema, fonte e layout, ver o card ao vivo e copiar o workflow.
+**[Abra o editor](https://educoppi.github.io/readme-cards/)** para escolher tema, fonte e layout, ver o card ao vivo e copiar o workflow.
 
 ## Recursos
 
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: educoppi/readme-stats@v1
+      - uses: educoppi/readme-cards@v1
 ```
 
 **2.** Rode uma vez pela aba **Actions** (*Update stats card → Run workflow*). Isso cria o `assets/stats.svg`. Depois adicione no seu `README.md`:
@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: educoppi/readme-stats@v1
+      - uses: educoppi/readme-cards@v1
         with:
           card: header
           name: 'Seu Nome'
@@ -87,7 +87,7 @@ Ele gera o `assets/header.svg`:
 ![Exemplo de header](examples/header.svg)
 ![Exemplo de header alinhado à esquerda](examples/header-left.svg)
 
-Todas as opções de visual (tema, `theme_light`, fonte, cores, textura, brilhos, borda, animações) também valem para o header, então ele pode combinar com o card de estatísticas. Para mudar os textos depois, basta editar o arquivo do workflow. Você também pode montar no [editor](https://educoppi.github.io/readme-stats/) e baixar o SVG direto.
+Todas as opções de visual (tema, `theme_light`, fonte, cores, textura, brilhos, borda, animações) também valem para o header, então ele pode combinar com o card de estatísticas. Para mudar os textos depois, basta editar o arquivo do workflow. Você também pode montar no [editor](https://educoppi.github.io/readme-cards/) e baixar o SVG direto.
 
 ## Opções
 
@@ -148,7 +148,7 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Tema que acompanha o modo claro e escuro**
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     theme: tokyo-night
     theme_light: snow
@@ -157,11 +157,11 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Dois cards pela metade, lado a lado**
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     layout: stats
     output: assets/stats.svg
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     layout: langs
     output: assets/langs.svg
@@ -174,7 +174,7 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Card em português**
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     title_stats: 'Estatísticas'
     title_langs: 'Linguagens mais usadas'
@@ -184,7 +184,7 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Suas cores**
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     accent: '#b191ff'
     glow_secondary: '#00d4aa'
@@ -193,7 +193,7 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Sua fonte.** Coloque o arquivo da fonte no seu repositório e aponte para ele:
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     font_path: assets/fonts/MinhaFonte.otf
 ```
@@ -203,7 +203,7 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 **Esconder linguagens que distorcem os números**
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     exclude_langs: 'HTML,CSS,Jupyter Notebook'
 ```
@@ -219,7 +219,7 @@ Por padrão só os repositórios públicos entram na conta. O `GITHUB_TOKEN` aut
 3. Passe para a Action:
 
 ```yaml
-- uses: educoppi/readme-stats@v1
+- uses: educoppi/readme-cards@v1
   with:
     include_private: 'true'
     token: ${{ secrets.STATS_TOKEN }}

@@ -44,5 +44,5 @@ server.on('error', (err) => {
   console.log(`port ${current} is in use, trying ${current + 1}`)
   server.listen(++current)
 })
-server.on('listening', () => console.log(`readme-stats site on http://localhost:${current}  (Ctrl+C to stop)`))
+server.on('listening', () => console.log(`readme-cards site on http://localhost:${current}  (Ctrl+C to stop)`))
 server.listen(current)

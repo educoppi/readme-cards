@@ -21,14 +21,14 @@ if (!shared) {
       ? '<b>O editor não encontrou os arquivos do card.</b><br>Rode na pasta do projeto <code>node scripts/serve.mjs</code> e abra o endereço que ele mostrar.'
       : '<b>The editor could not find the card files.</b><br>In the project folder run <code>node scripts/serve.mjs</code> and open the address it prints.'
   }</div>`
-  throw new Error('readme-stats: src/render.mjs not found (serve the site with node scripts/serve.mjs)')
+  throw new Error('readme-cards: src/render.mjs not found (serve the site with node scripts/serve.mjs)')
 }
 const { ALIGNS, CARD_ONLY_INPUTS, DEMO_BYTES, fontFace, INPUT_DEFAULTS, renderCard, resolveOptions, toPercentages, FONTS, LAYOUTS, PATTERNS, THEMES } = shared
 
 const DEFAULTS = { ...INPUT_DEFAULTS, exclude_langs: '' }
 const COLOR_KEYS = ['background', 'text_color', 'muted_color', 'accent', 'glow_primary', 'glow_secondary']
 const PALETTE_KEY = { background: 'background', text_color: 'text', muted_color: 'muted', accent: 'accent', glow_primary: 'glowPrimary', glow_secondary: 'glowSecondary' }
-const ACTION = 'educoppi/readme-stats@v1'
+const ACTION = 'educoppi/readme-cards@v1'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]

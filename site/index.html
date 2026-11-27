@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>readme-stats · Animated stats card and header for your GitHub profile README</title>
+  <title>readme-cards · Animated stats card and header for your GitHub profile README</title>
   <meta name="description" content="Design an animated GitHub stats card and profile header for your README, then copy the workflow. Free, open source, runs in your own repository.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -11,11 +11,11 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#">readme<span>-stats</span></a>
+    <a class="brand" href="#">readme<span>-cards</span></a>
     <nav>
       <a href="#editor" data-i18n="nav.editor">Editor</a>
       <a href="#guide" data-i18n="nav.guide">How to use</a>
-      <a href="https://github.com/educoppi/readme-stats" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/educoppi/readme-cards" target="_blank" rel="noopener">GitHub</a>
       <button id="lang" class="lang" type="button" aria-label="Language">PT</button>
     </nav>
   </header>
@@ -139,7 +139,7 @@
       </details>
       <details>
         <summary data-i18n="f.q2">Can it count my private repositories?</summary>
-        <p data-i18n-html="f.a2">Yes. Create a fine-grained token with <i>Metadata: Read-only</i> on all repositories, save it as the secret <code>STATS_TOKEN</code> and add <code>include_private: 'true'</code> and <code>token: ${{ secrets.STATS_TOKEN }}</code>. Private names and code never show on the card. Details in the <a href="https://github.com/educoppi/readme-stats#include-private-repositories" target="_blank" rel="noopener">README</a>.</p>
+        <p data-i18n-html="f.a2">Yes. Create a fine-grained token with <i>Metadata: Read-only</i> on all repositories, save it as the secret <code>STATS_TOKEN</code> and add <code>include_private: 'true'</code> and <code>token: ${{ secrets.STATS_TOKEN }}</code>. Private names and code never show on the card. Details in the <a href="https://github.com/educoppi/readme-cards#include-private-repositories" target="_blank" rel="noopener">README</a>.</p>
       </details>
       <details>
         <summary data-i18n="f.q3">Why are the numbers in "Try with my data" a little different?</summary>

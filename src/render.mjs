@@ -1,4 +1,4 @@
-// readme-stats card renderer. Pure functions with no Node.js APIs, so the editor site runs exactly the
+// readme-cards card renderer. Pure functions with no Node.js APIs, so the editor site runs exactly the
 // same code in the browser as the Action does on GitHub.
 //
 // Two cards share the same look (theme, font, glows, texture, border):

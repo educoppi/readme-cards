@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// readme-stats — generates an animated GitHub stats card (SVG) for your profile README.
+// readme-cards — generates an animated GitHub stats card (SVG) for your profile README.
 // Used by action.yml, but also runs locally:
 //   USERNAME=octocat node src/generate.mjs              -> real data (set GITHUB_TOKEN to avoid rate limits)
 //   DEMO=1 OUTPUT=preview.svg node src/generate.mjs     -> sample data, no network
@@ -43,7 +43,7 @@ class ApiError extends Error {
 }
 
 async function api(path) {
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'readme-stats' }
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'readme-cards' }
   if (config.token) headers.Authorization = `Bearer ${config.token}`
   const res = await fetch(`https://api.github.com${path}`, { headers })
   if (res.status === 401 && config.token) {
@@ -109,7 +109,7 @@ async function fetchData() {
     }
   }
   console.log(
-    `readme-stats: ${repos.length} repositories (${repos.filter((r) => r.private).length} private, ${repos.filter((r) => r.fork).length} forks)`,
+    `readme-cards: ${repos.length} repositories (${repos.filter((r) => r.private).length} private, ${repos.filter((r) => r.fork).length} forks)`,
   )
 
   return {
@@ -130,7 +130,7 @@ function fontCss() {
 const data = options.card === 'header' ? null : config.demo ? demoData(options.langsCount) : await fetchData()
 mkdirSync(dirname(config.output), { recursive: true })
 writeFileSync(config.output, renderCard(data, options, fontCss()))
-console.log(`readme-stats: wrote ${config.output}`)
+console.log(`readme-cards: wrote ${config.output}`)
 if (data) console.log(JSON.stringify(data))
 if (process.env.GITHUB_OUTPUT) {
   const file = relative(workspace, config.output).split('\\').join('/')

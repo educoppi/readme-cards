@@ -1,5 +1,5 @@
-name: 'README Stats Glow'
-description: 'Generate an animated GitHub stats card (SVG) with glowing gradients for your profile README.'
+name: 'README Cards: GitHub Stats & Profile Header'
+description: 'Animated GitHub stats card and profile header (SVG) for your profile README, with themes, fonts and layouts.'
 author: 'Eduardo Coppi'
 branding:
   icon: 'bar-chart-2'
@@ -202,13 +202,13 @@ runs:
       working-directory: ${{ github.workspace }}
       run: |
         if [ -z "$(git status --porcelain -- "$OUTPUT")" ]; then
-          echo "readme-stats: card unchanged"
+          echo "readme-cards: card unchanged"
           echo "changed=false" >> "$GITHUB_OUTPUT"
           exit 0
         fi
         echo "changed=true" >> "$GITHUB_OUTPUT"
         if [ "$COMMIT" != "true" ]; then
-          echo "readme-stats: card changed (commit disabled)"
+          echo "readme-cards: card changed (commit disabled)"
           exit 0
         fi
         git config user.name "github-actions[bot]"
