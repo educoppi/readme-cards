@@ -6,12 +6,16 @@ Um card animado de estatísticas do GitHub para o README do seu perfil: fundo es
 
 ![Card de exemplo](examples/preview.svg)
 
+**[Abra o editor](https://educoppi.github.io/readme-stats/)** para escolher tema, fonte e layout, ver o card ao vivo e copiar o workflow.
+
 ## Recursos
 
 - Estrelas, repositórios públicos, seguidores e seguindo
+- Um **header de perfil** combinando, com seu nome, título e subtítulo
 - Linguagens mais usadas, pelo volume de código nos seus repositórios (forks ficam de fora por padrão)
 - Animado: brilhos pulsando, linhas que se desenham e barras que crescem (e respeita `prefers-reduced-motion`)
-- Cores, títulos, rótulos e fonte personalizáveis
+- 14 temas, 6 fontes gratuitas e 3 layouts, além de qualquer cor, título, rótulo ou fonte sua
+- Tema opcional para o modo claro, que segue o esquema de cores de quem vê
 - Roda no seu repositório com o `GITHUB_TOKEN` padrão, sem token ou segredo para configurar
 - Só faz commit quando algum número muda de verdade
 
@@ -46,6 +50,45 @@ jobs:
 
 Pronto. A partir daí o card se atualiza sozinho todo dia.
 
+## Header do perfil
+
+Um banner para o topo do seu README, no mesmo estilo do card de estatísticas. Ele não depende de dados, então não roda todo dia: é gerado quando você faz commit do workflow. Crie `.github/workflows/header.yml`:
+
+```yaml
+name: Update profile header
+
+on:
+  push:
+    paths: ['.github/workflows/header.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: educoppi/readme-stats@v1
+        with:
+          card: header
+          name: 'Seu Nome'
+          title: 'Desenvolvedor de Software'
+          subtitle: 'Backend · Java · Spring Boot'
+```
+
+Ele gera o `assets/header.svg`:
+
+```html
+<img src="assets/header.svg" alt="Seu Nome — Desenvolvedor de Software" width="100%">
+```
+
+![Exemplo de header](examples/header.svg)
+![Exemplo de header alinhado à esquerda](examples/header-left.svg)
+
+Todas as opções de visual (tema, `theme_light`, fonte, cores, textura, brilhos, borda, animações) também valem para o header, então ele pode combinar com o card de estatísticas. Para mudar os textos depois, basta editar o arquivo do workflow. Você também pode montar no [editor](https://educoppi.github.io/readme-stats/) e baixar o SVG direto.
+
 ## Opções
 
 Todas são opcionais.
@@ -53,7 +96,13 @@ Todas são opcionais.
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
 | `username` | dono do repositório | Usuário do GitHub do card |
-| `output` | `assets/stats.svg` | Onde salvar o SVG, a partir da raiz do repositório |
+| `card` | `stats` | `stats` ou `header` ([header do perfil](#header-do-perfil)) |
+| `output` | `assets/stats.svg` (`assets/header.svg` no header) | Onde salvar o SVG, a partir da raiz do repositório |
+| `name` | usuário | Header: o nome grande |
+| `title` | | Header: a linha abaixo do nome |
+| `subtitle` | | Header: a linha pequena de baixo |
+| `align` | `center` | Header: `center` ou `left` |
+| `uppercase` | `true` | Header: escrever os textos em maiúsculas |
 | `langs_count` | `5` | Quantas linguagens mostrar (1–8) |
 | `exclude_langs` | | Linguagens a ignorar, separadas por vírgula, ex. `HTML,CSS` |
 | `include_forks` | `false` | Contar também as linguagens dos forks |
@@ -61,20 +110,66 @@ Todas são opcionais.
 | `title_stats` | `GitHub Stats` | Título da coluna de estatísticas |
 | `title_langs` | `Most Used Languages` | Título da coluna de linguagens |
 | `labels` | `Stars Earned,Public Repos,Followers,Following` | Os 4 rótulos, nessa ordem |
-| `font_path` | Bebas Neue | Caminho no seu repositório para uma fonte `.ttf`, `.otf`, `.woff` ou `.woff2` |
-| `accent` | `#e83151` | Linhas dos títulos e borda do card |
-| `glow_primary` | igual ao `accent` | Brilho do canto superior esquerdo (e início do gradiente de baixo) |
-| `glow_secondary` | `#147de5` | Brilho do canto inferior direito (e fim do gradiente de baixo) |
-| `background` | `#141414` | Fundo do card |
-| `text_color` | `#ffffff` | Texto principal |
-| `muted_color` | `#9a9a9a` | Rótulos e porcentagens |
+| `theme` | `glow` | Tema de cores, veja [Temas](#temas) |
+| `theme_light` | | Tema para quem usa modo claro, ex. `paper`. Com ele, o card segue o esquema de cores de quem vê |
+| `layout` | `full` | `full` (estatísticas + linguagens), `stats` ou `langs` |
+| `font` | `bebas-neue` | `bebas-neue`, `oswald`, `anton`, `rajdhani`, `space-grotesk` ou `jetbrains-mono` |
+| `font_path` | | Caminho no seu repositório para uma fonte sua `.ttf`, `.otf`, `.woff` ou `.woff2` (substitui `font`) |
+| `font_scale` | ajustado por fonte | Multiplicador do tamanho do texto, 0.4–1.6. Útil para encaixar uma fonte sua |
+| `number_format` | `full` | `full` (1,234) ou `short` (1.2k) |
+| `pattern` | `dots` | Textura do fundo: `dots`, `grid` ou `none` |
+| `glow` | `true` | Mostrar os brilhos pulsando |
+| `hide_border` | `false` | Esconder a borda do card |
+| `animations` | `true` | Animar o card |
+| `accent` | do tema | Linhas dos títulos e borda do card |
+| `glow_primary` | do tema (ou `accent`, quando definido) | Brilho do canto superior esquerdo (e início do gradiente de baixo) |
+| `glow_secondary` | do tema | Brilho do canto inferior direito (e fim do gradiente de baixo) |
+| `background` | do tema | Fundo do card |
+| `text_color` | do tema | Texto principal |
+| `muted_color` | do tema | Rótulos e porcentagens |
 | `commit` | `true` | Commitar e enviar o SVG quando mudar. Use `false` para só gerar |
 | `commit_message` | `chore: update GitHub stats card` | Mensagem do commit |
 | `token` | `github.token` | Token usado para ler a API do GitHub (um token pessoal para `include_private`) |
 
 Saídas: `path` (caminho absoluto do SVG) e `changed` (`"true"` quando o card mudou).
 
+### Temas
+
+Escuros: `glow` (padrão), `midnight`, `sunset`, `forest`, `ocean`, `mono`, `dracula`, `nord`, `tokyo-night`, `catppuccin`, `gruvbox`.
+Claros: `paper`, `snow`, `catppuccin-latte`.
+
+As opções de cor substituem cores avulsas do tema. [Dracula](https://draculatheme.com), [Nord](https://www.nordtheme.com), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://catppuccin.com) e [Gruvbox](https://github.com/morhetz/gruvbox) são paletas desses projetos de código aberto.
+
+<img src="examples/midnight.svg" alt="tema midnight com Space Grotesk" width="49%"> <img src="examples/paper.svg" alt="tema paper com Oswald" width="49%">
+<img src="examples/stats.svg" alt="layout stats, tema dracula" width="49%"> <img src="examples/langs.svg" alt="layout langs, tema gruvbox" width="49%">
+
 ### Exemplos
+
+**Tema que acompanha o modo claro e escuro**
+
+```yaml
+- uses: educoppi/readme-stats@v1
+  with:
+    theme: tokyo-night
+    theme_light: snow
+```
+
+**Dois cards pela metade, lado a lado**
+
+```yaml
+- uses: educoppi/readme-stats@v1
+  with:
+    layout: stats
+    output: assets/stats.svg
+- uses: educoppi/readme-stats@v1
+  with:
+    layout: langs
+    output: assets/langs.svg
+```
+
+```html
+<img src="assets/stats.svg" alt="Estatísticas do GitHub" width="49%"> <img src="assets/langs.svg" alt="Linguagens mais usadas" width="49%">
+```
 
 **Card em português**
 
@@ -103,7 +198,7 @@ Saídas: `path` (caminho absoluto do SVG) e `changed` (`"true"` quando o card mu
     font_path: assets/fonts/MinhaFonte.otf
 ```
 
-> Confira se a licença da fonte permite embuti-la. A fonte inteira vai dentro do SVG, então um arquivo de até ~100 KB mantém o card leve.
+> Confira se a licença da fonte permite embuti-la. A fonte inteira vai dentro do SVG, então um arquivo de até ~100 KB mantém o card leve (`.woff2` é o menor). Se o texto ficar largo ou estreito demais, ajuste o `font_scale`.
 
 **Esconder linguagens que distorcem os números**
 
@@ -154,7 +249,14 @@ USERNAME=octocat GITHUB_TOKEN=ghp_xxx node src/generate.mjs
 DEMO=1 OUTPUT=preview.svg ACCENT='#b191ff' node src/generate.mjs
 ```
 
-Toda opção também funciona como variável de ambiente em `MAIÚSCULAS` (`LANGS_COUNT`, `FONT_PATH`, `GLOW_SECONDARY`, …).
+Toda opção também funciona como variável de ambiente em `MAIÚSCULAS` (`THEME`, `LANGS_COUNT`, `FONT_PATH`, …).
+
+```bash
+node --test                 # testes: todos os temas, fontes e layouts
+node scripts/serve.mjs      # o site editor em http://localhost:4173
+```
+
+O editor (`site/`) importa o mesmo `src/render.mjs` que a Action usa, então a prévia é exatamente o card que você recebe. Ele é publicado no GitHub Pages pelo `.github/workflows/pages.yml`.
 
 ## Contribuindo
 
@@ -162,4 +264,4 @@ Ideias e PRs são bem-vindos. Alguma linguagem aparecendo cinza? Adicione a cor 
 
 ## Licença
 
-Código sob a [Licença MIT](LICENSE). A fonte padrão, [Bebas Neue](https://github.com/dharmatype/Bebas-Neue), é © Dharma Type e licenciada pela [SIL Open Font License 1.1](fonts/OFL.txt).
+Código sob a [Licença MIT](LICENSE). As fontes incluídas (Bebas Neue, Oswald, Anton, Rajdhani, Space Grotesk e JetBrains Mono, subconjunto latino do Google Fonts) são licenciadas pela SIL Open Font License 1.1; os avisos de copyright estão em [`fonts/licenses`](fonts/licenses).

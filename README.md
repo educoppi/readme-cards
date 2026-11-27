@@ -6,12 +6,16 @@ An animated GitHub stats card for your profile README: a dark card with soft pul
 
 ![Example card](examples/preview.svg)
 
+**[Open the editor](https://educoppi.github.io/readme-stats/)** to pick a theme, font and layout, see the card live and copy the workflow.
+
 ## Features
 
 - Stars earned, public repos, followers and following
+- A matching **profile header** with your name, title and subtitle
 - Most used languages, by bytes of code across your own repositories (forks are skipped by default)
 - Animated: pulsing glows, underlines that draw in and language bars that grow (and respects `prefers-reduced-motion`)
-- Fully customizable colors, titles, labels and font
+- 14 themes, 6 free fonts and 3 layouts, plus any color, title, label or font of your own
+- Optional light mode theme that follows the viewer's color scheme
 - Runs in your repo with the default `GITHUB_TOKEN`, with no tokens or secrets to set up
 - Only commits when a number actually changes
 
@@ -46,6 +50,45 @@ jobs:
 
 That's it. The card updates itself every day from now on.
 
+## Profile header
+
+A banner for the top of your README, in the same style as the stats card. It needs no data, so it doesn't run on a schedule: it builds when you commit the workflow. Create `.github/workflows/header.yml`:
+
+```yaml
+name: Update profile header
+
+on:
+  push:
+    paths: ['.github/workflows/header.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: educoppi/readme-stats@v1
+        with:
+          card: header
+          name: 'Jane Doe'
+          title: 'Software Developer'
+          subtitle: 'Backend Development · Java · Spring Boot'
+```
+
+It writes `assets/header.svg`:
+
+```html
+<img src="assets/header.svg" alt="Jane Doe — Software Developer" width="100%">
+```
+
+![Header example](examples/header.svg)
+![Header example, left aligned](examples/header-left.svg)
+
+Every look option (theme, `theme_light`, font, colors, texture, glows, border, animations) works on the header too, so it can match your stats card. Editing the texts later is just changing the workflow file. You can also design it in the [editor](https://educoppi.github.io/readme-stats/) and download the SVG directly.
+
 ## Options
 
 All inputs are optional.
@@ -53,7 +96,13 @@ All inputs are optional.
 | Input | Default | Description |
 | --- | --- | --- |
 | `username` | repository owner | GitHub user to build the card for |
-| `output` | `assets/stats.svg` | Where to write the SVG, relative to the repo root |
+| `card` | `stats` | `stats` or `header` ([profile header](#profile-header)) |
+| `output` | `assets/stats.svg` (`assets/header.svg` for the header) | Where to write the SVG, relative to the repo root |
+| `name` | username | Header: the big name |
+| `title` | | Header: the line under the name |
+| `subtitle` | | Header: the small line at the bottom |
+| `align` | `center` | Header: `center` or `left` |
+| `uppercase` | `true` | Header: write the texts in capitals |
 | `langs_count` | `5` | How many languages to show (1–8) |
 | `exclude_langs` | | Comma-separated languages to ignore, e.g. `HTML,CSS` |
 | `include_forks` | `false` | Also count languages from forked repositories |
@@ -61,20 +110,66 @@ All inputs are optional.
 | `title_stats` | `GitHub Stats` | Title of the stats column |
 | `title_langs` | `Most Used Languages` | Title of the languages column |
 | `labels` | `Stars Earned,Public Repos,Followers,Following` | The 4 stat names, in this order |
-| `font_path` | Bebas Neue | Path in your repo to a `.ttf`, `.otf`, `.woff` or `.woff2` font |
-| `accent` | `#e83151` | Title underlines and card border |
-| `glow_primary` | same as `accent` | Top-left glow (also the start of the bottom gradient) |
-| `glow_secondary` | `#147de5` | Bottom-right glow (also the end of the bottom gradient) |
-| `background` | `#141414` | Card background |
-| `text_color` | `#ffffff` | Main text |
-| `muted_color` | `#9a9a9a` | Labels and percentages |
+| `theme` | `glow` | Color theme, see [Themes](#themes) |
+| `theme_light` | | Theme for viewers in light mode, e.g. `paper`. When set, the card follows the viewer's color scheme |
+| `layout` | `full` | `full` (stats + languages), `stats` or `langs` |
+| `font` | `bebas-neue` | `bebas-neue`, `oswald`, `anton`, `rajdhani`, `space-grotesk` or `jetbrains-mono` |
+| `font_path` | | Path in your repo to your own `.ttf`, `.otf`, `.woff` or `.woff2` font (overrides `font`) |
+| `font_scale` | tuned per font | Text size multiplier, 0.4–1.6. Handy to fit a custom font |
+| `number_format` | `full` | `full` (1,234) or `short` (1.2k) |
+| `pattern` | `dots` | Background texture: `dots`, `grid` or `none` |
+| `glow` | `true` | Show the pulsing glows |
+| `hide_border` | `false` | Hide the card border |
+| `animations` | `true` | Animate the card |
+| `accent` | from theme | Title underlines and card border |
+| `glow_primary` | from theme (or `accent`, when you set it) | Top-left glow (also the start of the bottom gradient) |
+| `glow_secondary` | from theme | Bottom-right glow (also the end of the bottom gradient) |
+| `background` | from theme | Card background |
+| `text_color` | from theme | Main text |
+| `muted_color` | from theme | Labels and percentages |
 | `commit` | `true` | Commit and push the SVG when it changes. Use `false` to only generate it |
 | `commit_message` | `chore: update GitHub stats card` | Commit message |
 | `token` | `github.token` | Token used to read the GitHub API (a personal token for `include_private`) |
 
 Outputs: `path` (absolute path of the SVG) and `changed` (`"true"` when the card changed).
 
+### Themes
+
+Dark: `glow` (default), `midnight`, `sunset`, `forest`, `ocean`, `mono`, `dracula`, `nord`, `tokyo-night`, `catppuccin`, `gruvbox`.
+Light: `paper`, `snow`, `catppuccin-latte`.
+
+The color inputs override single colors of the theme. [Dracula](https://draculatheme.com), [Nord](https://www.nordtheme.com), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://catppuccin.com) and [Gruvbox](https://github.com/morhetz/gruvbox) are palettes from those open source projects.
+
+<img src="examples/midnight.svg" alt="midnight theme with Space Grotesk" width="49%"> <img src="examples/paper.svg" alt="paper theme with Oswald" width="49%">
+<img src="examples/stats.svg" alt="stats layout, dracula theme" width="49%"> <img src="examples/langs.svg" alt="langs layout, gruvbox theme" width="49%">
+
 ### Examples
+
+**A theme that follows light and dark mode**
+
+```yaml
+- uses: educoppi/readme-stats@v1
+  with:
+    theme: tokyo-night
+    theme_light: snow
+```
+
+**Two half cards side by side**
+
+```yaml
+- uses: educoppi/readme-stats@v1
+  with:
+    layout: stats
+    output: assets/stats.svg
+- uses: educoppi/readme-stats@v1
+  with:
+    layout: langs
+    output: assets/langs.svg
+```
+
+```html
+<img src="assets/stats.svg" alt="GitHub stats" width="49%"> <img src="assets/langs.svg" alt="Most used languages" width="49%">
+```
 
 **Your own colors**
 
@@ -103,7 +198,7 @@ Outputs: `path` (absolute path of the SVG) and `changed` (`"true"` when the card
     font_path: assets/fonts/MyFont.otf
 ```
 
-> Make sure the font's license lets you embed it. The whole font goes inside the SVG, so a file of up to ~100 KB keeps the card light.
+> Make sure the font's license lets you embed it. The whole font goes inside the SVG, so a file of up to ~100 KB keeps the card light (`.woff2` is the smallest). If the text runs too wide or too narrow, adjust `font_scale`.
 
 **Hide languages that skew the numbers**
 
@@ -154,7 +249,14 @@ USERNAME=octocat GITHUB_TOKEN=ghp_xxx node src/generate.mjs
 DEMO=1 OUTPUT=preview.svg ACCENT='#b191ff' node src/generate.mjs
 ```
 
-Every input is also an environment variable in `UPPER_CASE` (`LANGS_COUNT`, `FONT_PATH`, `GLOW_SECONDARY`, …).
+Every input is also an environment variable in `UPPER_CASE` (`THEME`, `LANGS_COUNT`, `FONT_PATH`, …).
+
+```bash
+node --test                 # unit tests: every theme, font and layout
+node scripts/serve.mjs      # the editor site on http://localhost:4173
+```
+
+The editor (`site/`) imports the same `src/render.mjs` the action uses, so the preview is exactly the card you get. It's published to GitHub Pages by `.github/workflows/pages.yml`.
 
 ## Contributing
 
@@ -162,4 +264,4 @@ Ideas and PRs are welcome. A language showing up gray? Add its color to [`src/co
 
 ## License
 
-Code under the [MIT License](LICENSE). The default font, [Bebas Neue](https://github.com/dharmatype/Bebas-Neue), is © Dharma Type and licensed under the [SIL Open Font License 1.1](fonts/OFL.txt).
+Code under the [MIT License](LICENSE). The bundled fonts (Bebas Neue, Oswald, Anton, Rajdhani, Space Grotesk and JetBrains Mono, Latin subsets from Google Fonts) are licensed under the SIL Open Font License 1.1; their copyright notices are in [`fonts/licenses`](fonts/licenses).
