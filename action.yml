@@ -86,6 +86,14 @@ inputs:
     description: 'full (1,234) or short (1.2k).'
     required: false
     default: 'full'
+  scene:
+    description: 'Themed background scene: none, city, mountains, forest, space, horizon or circuit.'
+    required: false
+    default: 'none'
+  effects:
+    description: 'Animated layers, comma-separated: rain, snow, stars, fireflies, embers, binary (e.g. "rain,fireflies").'
+    required: false
+    default: ''
   pattern:
     description: 'Background texture: dots, grid or none.'
     required: false
@@ -183,6 +191,8 @@ runs:
         FONT: ${{ inputs.font }}
         FONT_SCALE: ${{ inputs.font_scale }}
         NUMBER_FORMAT: ${{ inputs.number_format }}
+        SCENE: ${{ inputs.scene }}
+        EFFECTS: ${{ inputs.effects }}
         PATTERN: ${{ inputs.pattern }}
         GLOW: ${{ inputs.glow }}
         HIDE_BORDER: ${{ inputs.hide_border }}

@@ -6,6 +6,8 @@
 //   card: header  -> a profile banner with name, title and subtitle (no data needed)
 import { languageColor } from './colors.mjs'
 import { textWidth } from './metrics.mjs'
+import { decorations, parseEffects, SCENES } from './scenes.mjs'
+export { EFFECTS, SCENES } from './scenes.mjs'
 import { FONTS, LAYOUTS, PATTERNS, THEMES } from './themes.mjs'
 
 // Visual inputs, keyed by their action.yml names. An empty string means "use the theme / font default".
@@ -26,6 +28,8 @@ export const INPUT_DEFAULTS = {
   subtitle: '',
   align: 'center',
   uppercase: 'true',
+  scene: 'none',
+  effects: '',
   pattern: 'dots',
   glow: 'true',
   hide_border: 'false',
@@ -132,6 +136,8 @@ export function resolveOptions(inputs = {}, { customFont = false, username = '' 
     subtitle: get('subtitle'),
     align: oneOf('align', get('align'), ALIGNS),
     uppercase: bool('uppercase', get('uppercase')),
+    scene: oneOf('scene', get('scene'), SCENES),
+    effects: parseEffects(get('effects')),
     pattern: oneOf('pattern', get('pattern'), PATTERNS),
     glow: bool('glow', get('glow')),
     border: !bool('hide_border', get('hide_border')),
@@ -191,6 +197,11 @@ function paletteCss(p, glow) {
     `.gb{stop-color:${p.glowSecondary};stop-opacity:${glow ? b : 0}}`,
     `.g0{stop-color:${p.glowPrimary}}`,
     `.g1{stop-color:${p.glowSecondary}}`,
+    `.c1{fill:${p.glowPrimary}}`,
+    `.c2{fill:${p.glowSecondary}}`,
+    `.st{stroke:${p.text}}`,
+    `.sa{stroke:${p.accent}}`,
+    `.s1{stroke:${p.glowPrimary}}`,
   ].join('')
 }
 
@@ -214,6 +225,7 @@ function frame({ W, H, o, fontCss, summary, body }) {
     : ''
   const lightCss = o.light ? `\n    @media (prefers-color-scheme: light){${paletteCss(o.light, o.glow)}}` : ''
   const wide = W >= 1200
+  const deco = decorations(W, H, o)
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t">
 <title id="t">${esc(summary)}</title>
@@ -222,7 +234,8 @@ function frame({ W, H, o, fontCss, summary, body }) {
     ${fontCss}
     text{font-family:'CardFont','Trebuchet MS',sans-serif;font-weight:${o.fontWeight}}
     ${paletteCss(o.palette, o.glow)}${lightCss}
-    ${animationCss}
+    ${animationCss}${deco.css ? `
+    ${deco.css}` : ''}
   </style>
   <clipPath id="card"><rect width="${W}" height="${H}" rx="24"/></clipPath>
   <radialGradient id="ga" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 40) scale(${wide ? 620 : 440} 400)">
@@ -239,6 +252,7 @@ function frame({ W, H, o, fontCss, summary, body }) {
   ${o.pattern === 'none' ? '' : `<rect width="${W}" height="${H}" fill="url(#pt)"/>`}
   ${o.glow ? `<rect class="glow" width="${W}" height="${H}" fill="url(#ga)"/>
   <rect class="glow b" width="${W}" height="${H}" fill="url(#gb)"/>` : ''}
+  ${deco.svg}
 ${body}
   <rect y="${H - 4}" width="${W}" height="4" fill="url(#grad)"/>
 </g>
