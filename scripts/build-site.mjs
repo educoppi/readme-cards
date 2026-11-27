@@ -42,7 +42,7 @@ rewrite('index.html', [
   [/src="app\.js"/, `src="app.js?v=${v}"`],
 ])
 rewrite('app.js', [
-  [/from '\.\/i18n\.js'/, `from './i18n.js?v=${v}'`],
+  [/from '\.\/([\w-]+\.js)'/g, `from './$1?v=${v}'`], // i18n.js, landing.js, ...
   [/src\/render\.mjs`/, `src/render.mjs?v=${v}\``],
   [/src\/themes\.mjs`/, `src/themes.mjs?v=${v}\``],
   [/fonts\/\$\{FONTS\[key\]\.file\}`/, `fonts/\${FONTS[key].file}?v=${v}\``],
