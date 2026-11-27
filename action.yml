@@ -11,7 +11,7 @@ inputs:
     required: false
     default: ${{ github.repository_owner }}
   token:
-    description: 'Token used to read the GitHub API (avoids rate limits). The default GITHUB_TOKEN is enough.'
+    description: 'Token used to read the GitHub API. The default GITHUB_TOKEN is enough for public data; include_private needs a personal access token.'
     required: false
     default: ${{ github.token }}
   output:
@@ -28,6 +28,10 @@ inputs:
     default: ''
   include_forks:
     description: 'Count languages from forked repositories too.'
+    required: false
+    default: 'false'
+  include_private:
+    description: 'Also count languages and stars from your private repositories. Requires "token" to be a personal access token of the card owner (Metadata: read-only is enough).'
     required: false
     default: 'false'
   font_path:
@@ -102,6 +106,7 @@ runs:
         LANGS_COUNT: ${{ inputs.langs_count }}
         EXCLUDE_LANGS: ${{ inputs.exclude_langs }}
         INCLUDE_FORKS: ${{ inputs.include_forks }}
+        INCLUDE_PRIVATE: ${{ inputs.include_private }}
         FONT_PATH: ${{ inputs.font_path }}
         TITLE_STATS: ${{ inputs.title_stats }}
         TITLE_LANGS: ${{ inputs.title_langs }}

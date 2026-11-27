@@ -37,6 +37,7 @@ const config = {
   langsCount: Math.min(Math.max(Number(env('LANGS_COUNT', '5')) || 5, 1), 8),
   exclude: new Set(env('EXCLUDE_LANGS').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)),
   includeForks: env('INCLUDE_FORKS', 'false') === 'true',
+  includePrivate: env('INCLUDE_PRIVATE', 'false') === 'true',
   fontPath: env('FONT_PATH') ? fromWorkspace(env('FONT_PATH')) : join(here, '..', 'fonts', 'BebasNeue-Regular.ttf'),
   titleStats: env('TITLE_STATS', 'GitHub Stats'),
   titleLangs: env('TITLE_LANGS', 'Most Used Languages'),
@@ -53,32 +54,80 @@ const config = {
 }
 
 // ---------- data ----------
+class ApiError extends Error {
+  constructor(status, path, body) {
+    super(`GitHub API ${status} on ${path}: ${body}`)
+    this.status = status
+  }
+}
+
 async function api(path) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'readme-stats' }
   if (config.token) headers.Authorization = `Bearer ${config.token}`
   const res = await fetch(`https://api.github.com${path}`, { headers })
-  if (!res.ok) throw new Error(`GitHub API ${res.status} on ${path}: ${await res.text()}`)
+  if (res.status === 401 && config.token) {
+    throw new Error('The token is invalid or expired (HTTP 401). Create a new one and update the secret.')
+  }
+  if (!res.ok) throw new ApiError(res.status, path, await res.text())
   return res.json()
+}
+
+async function listRepos(base) {
+  const repos = []
+  const sep = base.includes('?') ? '&' : '?'
+  for (let page = 1; ; page++) {
+    const batch = await api(`${base}${sep}per_page=100&page=${page}`)
+    repos.push(...batch)
+    if (batch.length < 100) return repos
+  }
+}
+
+// Private repos need a personal token of the card's owner: /users/{name}/repos only ever lists public ones,
+// while /user/repos lists everything the token's owner can see.
+async function ownedRepos() {
+  if (!config.includePrivate) {
+    return listRepos(`/users/${encodeURIComponent(config.username)}/repos?type=owner`)
+  }
+  if (!config.token) {
+    throw new Error('INCLUDE_PRIVATE needs a personal access token of the card owner (e.g. token: ${{ secrets.STATS_TOKEN }}).')
+  }
+  let me
+  try {
+    me = await api('/user')
+  } catch (err) {
+    if (err.status === undefined) throw err
+    throw new Error(
+      `INCLUDE_PRIVATE: could not identify the token owner (HTTP ${err.status}). The default GITHUB_TOKEN cannot read private repositories; use a personal access token.`,
+    )
+  }
+  if (me.login.toLowerCase() !== config.username.toLowerCase()) {
+    throw new Error(`INCLUDE_PRIVATE: the token belongs to "${me.login}", not to "${config.username}".`)
+  }
+  return listRepos('/user/repos?affiliation=owner&visibility=all')
 }
 
 async function fetchData() {
   if (!config.username) throw new Error('USERNAME is required (the GitHub user to build the card for).')
   const user = await api(`/users/${encodeURIComponent(config.username)}`)
-
-  const repos = []
-  for (let page = 1; ; page++) {
-    const batch = await api(`/users/${encodeURIComponent(config.username)}/repos?type=owner&per_page=100&page=${page}`)
-    repos.push(...batch)
-    if (batch.length < 100) break
-  }
+  const repos = await ownedRepos()
 
   const bytes = {}
   for (const repo of repos.filter((r) => config.includeForks || !r.fork)) {
-    const langs = await api(`/repos/${repo.full_name}/languages`)
+    let langs
+    try {
+      langs = await api(`/repos/${repo.full_name}/languages`)
+    } catch (err) {
+      // never print a private repository's name: Action logs of public repos are public
+      if (repo.private) throw new Error(`Could not read the languages of a private repository (HTTP ${err.status ?? '?'}).`)
+      throw err
+    }
     for (const [lang, size] of Object.entries(langs)) {
       if (!config.exclude.has(lang.toLowerCase())) bytes[lang] = (bytes[lang] || 0) + size
     }
   }
+  console.log(
+    `readme-stats: ${repos.length} repositories (${repos.filter((r) => r.private).length} private, ${repos.filter((r) => r.fork).length} forks)`,
+  )
 
   return {
     stats: [repos.reduce((sum, r) => sum + r.stargazers_count, 0), user.public_repos, user.followers, user.following],

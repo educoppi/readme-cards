@@ -57,6 +57,7 @@ Todas são opcionais.
 | `langs_count` | `5` | Quantas linguagens mostrar (1–8) |
 | `exclude_langs` | | Linguagens a ignorar, separadas por vírgula, ex. `HTML,CSS` |
 | `include_forks` | `false` | Contar também as linguagens dos forks |
+| `include_private` | `false` | Contar também seus repositórios privados ([precisa de um token pessoal](#incluir-repositórios-privados)) |
 | `title_stats` | `GitHub Stats` | Título da coluna de estatísticas |
 | `title_langs` | `Most Used Languages` | Título da coluna de linguagens |
 | `labels` | `Stars Earned,Public Repos,Followers,Following` | Os 4 rótulos, nessa ordem |
@@ -69,7 +70,7 @@ Todas são opcionais.
 | `muted_color` | `#9a9a9a` | Rótulos e porcentagens |
 | `commit` | `true` | Commitar e enviar o SVG quando mudar. Use `false` para só gerar |
 | `commit_message` | `chore: update GitHub stats card` | Mensagem do commit |
-| `token` | `github.token` | Token usado para ler a API do GitHub |
+| `token` | `github.token` | Token usado para ler a API do GitHub (um token pessoal para `include_private`) |
 
 Saídas: `path` (caminho absoluto do SVG) e `changed` (`"true"` quando o card mudou).
 
@@ -112,13 +113,34 @@ Saídas: `path` (caminho absoluto do SVG) e `changed` (`"true"` quando o card mu
     exclude_langs: 'HTML,CSS,Jupyter Notebook'
 ```
 
+## Incluir repositórios privados
+
+Por padrão só os repositórios públicos entram na conta. O `GITHUB_TOKEN` automático não enxerga seus outros repositórios privados, então isso precisa de um token seu:
+
+1. Crie um **token fine-grained** em [Settings → Developer settings → Personal access tokens](https://github.com/settings/personal-access-tokens/new):
+   - **Repository access:** *All repositories*
+   - **Permissions:** só **Metadata: Read-only** (o padrão). Ele lista repositórios e linguagens, mas **não lê nem altera seu código**.
+2. No repositório do seu perfil, vá em *Settings → Secrets and variables → Actions → New repository secret* e salve como `STATS_TOKEN`.
+3. Passe para a Action:
+
+```yaml
+- uses: educoppi/readme-stats@v1
+  with:
+    include_private: 'true'
+    token: ${{ secrets.STATS_TOKEN }}
+```
+
+O que aparece no card: só as porcentagens somadas das linguagens (e as estrelas). Nomes e conteúdo dos repositórios privados nunca aparecem no card nem nos logs da Action. *Public Repos* continua mostrando só a contagem pública.
+
+> Se o token vencer, a Action falha com uma mensagem clara. Gere um token novo e atualize o segredo.
+
 ## Como funciona
 
-1. A Action lê seu perfil público e seus repositórios próprios (sem forks) pela API REST do GitHub.
+1. A Action lê seu perfil público e seus repositórios próprios (sem forks) pela API REST do GitHub, e também os privados com `include_private`.
 2. Soma os bytes de cada linguagem que o GitHub reporta nesses repositórios e fica com as principais.
 3. Gera um SVG com a fonte embutida (o GitHub não carrega fontes externas em imagens do README) e só faz commit se algo mudou.
 
-Como só usa dados públicos, o `GITHUB_TOKEN` padrão basta. Ele serve apenas para aumentar o limite de requisições da API.
+Para dados públicos o `GITHUB_TOKEN` padrão basta. Nesse caso ele serve apenas para aumentar o limite de requisições da API.
 
 ## Rodar localmente
 
