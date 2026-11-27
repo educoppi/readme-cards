@@ -16,6 +16,7 @@ Animated **GitHub stats** card and **profile header** for your GitHub profile RE
 - Animated: pulsing glows, underlines that draw in and language bars that grow (and respects `prefers-reduced-motion`)
 - 14 themes, 6 free fonts and 3 layouts, plus any color, title, label or font of your own
 - Optional light mode theme that follows the viewer's color scheme
+- Themed scenes (night city, mountains, forest, space, retro horizon, circuit board) and animated effects (rain, snow, fireflies, embers...)
 - Runs in your repo with the default `GITHUB_TOKEN`, with no tokens or secrets to set up
 - Only commits when a number actually changes
 
@@ -117,6 +118,8 @@ All inputs are optional.
 | `font_path` | | Path in your repo to your own `.ttf`, `.otf`, `.woff` or `.woff2` font (overrides `font`) |
 | `font_scale` | tuned per font | Text size multiplier, 0.4–1.6. Handy to fit a custom font |
 | `number_format` | `full` | `full` (1,234) or `short` (1.2k) |
+| `scene` | `none` | Themed background, see [Scenes and effects](#scenes-and-effects) |
+| `effects` | | Animated layers, comma-separated: `rain`, `snow`, `stars`, `fireflies`, `embers`, `binary` |
 | `pattern` | `dots` | Background texture: `dots`, `grid` or `none` |
 | `glow` | `true` | Show the pulsing glows |
 | `hide_border` | `false` | Hide the card border |
@@ -142,6 +145,34 @@ The color inputs override single colors of the theme. [Dracula](https://draculat
 
 <img src="examples/midnight.svg" alt="midnight theme with Space Grotesk" width="49%"> <img src="examples/paper.svg" alt="paper theme with Oswald" width="49%">
 <img src="examples/stats.svg" alt="stats layout, dracula theme" width="49%"> <img src="examples/langs.svg" alt="langs layout, gruvbox theme" width="49%">
+
+### Scenes and effects
+
+A **scene** draws a themed background behind the content. **Effects** are animated layers on top of it, and you can combine them. Both work on the stats card and on the header, and take their colors from the theme.
+
+| `scene` | |
+| --- | --- |
+| `city` | Night skyline with windows lighting up |
+| `mountains` | Ridges fading into the distance under the moon |
+| `forest` | Pine forest with drifting mist |
+| `space` | Ringed planet, starfield and shooting stars |
+| `horizon` | Retro striped sun over a rolling grid floor |
+| `circuit` | Circuit board with pulses running along the traces |
+
+`effects` (comma-separated): `rain`, `snow`, `stars` (sparkles), `fireflies`, `embers`, `binary` (falling 0s and 1s).
+
+```yaml
+- uses: educoppi/readme-cards@v1
+  with:
+    scene: city
+    effects: 'rain,fireflies'
+```
+
+<img src="examples/scenes/city.svg" alt="city scene with rain" width="49%"> <img src="examples/scenes/mountains.svg" alt="mountains scene with snow" width="49%">
+<img src="examples/scenes/forest.svg" alt="forest scene with fireflies" width="49%"> <img src="examples/scenes/space.svg" alt="space scene with sparkles" width="49%">
+<img src="examples/scenes/horizon.svg" alt="retro horizon scene" width="49%"> <img src="examples/scenes/circuit.svg" alt="circuit scene with binary rain" width="49%">
+
+![Stats card with the city scene and rain](examples/scenes/stats-city.svg)
 
 ### Examples
 

@@ -16,6 +16,7 @@ Card animado de **estatísticas do GitHub** (GitHub stats) e **header de perfil*
 - Animado: brilhos pulsando, linhas que se desenham e barras que crescem (e respeita `prefers-reduced-motion`)
 - 14 temas, 6 fontes gratuitas e 3 layouts, além de qualquer cor, título, rótulo ou fonte sua
 - Tema opcional para o modo claro, que segue o esquema de cores de quem vê
+- Cenários temáticos (cidade à noite, montanhas, floresta, espaço, horizonte retrô, placa de circuito) e efeitos animados (chuva, neve, vaga-lumes, brasas...)
 - Roda no seu repositório com o `GITHUB_TOKEN` padrão, sem token ou segredo para configurar
 - Só faz commit quando algum número muda de verdade
 
@@ -117,6 +118,8 @@ Todas são opcionais.
 | `font_path` | | Caminho no seu repositório para uma fonte sua `.ttf`, `.otf`, `.woff` ou `.woff2` (substitui `font`) |
 | `font_scale` | ajustado por fonte | Multiplicador do tamanho do texto, 0.4–1.6. Útil para encaixar uma fonte sua |
 | `number_format` | `full` | `full` (1,234) ou `short` (1.2k) |
+| `scene` | `none` | Fundo temático, veja [Cenários e efeitos](#cenários-e-efeitos) |
+| `effects` | | Camadas animadas, separadas por vírgula: `rain`, `snow`, `stars`, `fireflies`, `embers`, `binary` |
 | `pattern` | `dots` | Textura do fundo: `dots`, `grid` ou `none` |
 | `glow` | `true` | Mostrar os brilhos pulsando |
 | `hide_border` | `false` | Esconder a borda do card |
@@ -142,6 +145,34 @@ As opções de cor substituem cores avulsas do tema. [Dracula](https://draculath
 
 <img src="examples/midnight.svg" alt="tema midnight com Space Grotesk" width="49%"> <img src="examples/paper.svg" alt="tema paper com Oswald" width="49%">
 <img src="examples/stats.svg" alt="layout stats, tema dracula" width="49%"> <img src="examples/langs.svg" alt="layout langs, tema gruvbox" width="49%">
+
+### Cenários e efeitos
+
+Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **efeitos** (`effects`) são camadas animadas por cima dele, e dá para combinar vários. Os dois funcionam no card de estatísticas e no header, e usam as cores do tema.
+
+| `scene` | |
+| --- | --- |
+| `city` | Prédios à noite com janelas acendendo |
+| `mountains` | Montanhas sumindo na distância sob a lua |
+| `forest` | Floresta de pinheiros com névoa passando |
+| `space` | Planeta com anel, estrelas e estrelas cadentes |
+| `horizon` | Sol retrô listrado sobre um chão quadriculado em movimento |
+| `circuit` | Placa de circuito com pulsos de luz correndo pelas trilhas |
+
+`effects` (separados por vírgula): `rain` (chuva), `snow` (neve), `stars` (brilhos), `fireflies` (vaga-lumes), `embers` (brasas), `binary` (0 e 1 caindo).
+
+```yaml
+- uses: educoppi/readme-cards@v1
+  with:
+    scene: city
+    effects: 'rain,fireflies'
+```
+
+<img src="examples/scenes/city.svg" alt="cenário city com chuva" width="49%"> <img src="examples/scenes/mountains.svg" alt="cenário mountains com neve" width="49%">
+<img src="examples/scenes/forest.svg" alt="cenário forest com vaga-lumes" width="49%"> <img src="examples/scenes/space.svg" alt="cenário space com brilhos" width="49%">
+<img src="examples/scenes/horizon.svg" alt="cenário horizon" width="49%"> <img src="examples/scenes/circuit.svg" alt="cenário circuit com chuva binária" width="49%">
+
+![Card de estatísticas com o cenário city e chuva](examples/scenes/stats-city.svg)
 
 ### Exemplos
 
