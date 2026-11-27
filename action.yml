@@ -14,10 +14,34 @@ inputs:
     description: 'Token used to read the GitHub API. The default GITHUB_TOKEN is enough for public data; include_private needs a personal access token.'
     required: false
     default: ${{ github.token }}
-  output:
-    description: 'Where to write the SVG, relative to the repository root.'
+  card:
+    description: 'Which card to build: stats (GitHub stats and languages) or header (a profile banner with name, title and subtitle).'
     required: false
-    default: 'assets/stats.svg'
+    default: 'stats'
+  output:
+    description: 'Where to write the SVG, relative to the repository root. Defaults to assets/stats.svg, or assets/header.svg for the header card.'
+    required: false
+    default: ''
+  name:
+    description: 'Header card: the big name. Defaults to the username.'
+    required: false
+    default: ''
+  title:
+    description: 'Header card: line under the name, e.g. "Software Developer".'
+    required: false
+    default: ''
+  subtitle:
+    description: 'Header card: small line at the bottom, e.g. "Backend · Java · Spring Boot".'
+    required: false
+    default: ''
+  align:
+    description: 'Header card: center or left.'
+    required: false
+    default: 'center'
+  uppercase:
+    description: 'Header card: write the texts in capitals ("true" or "false").'
+    required: false
+    default: 'true'
   langs_count:
     description: 'How many languages to show (1-8).'
     required: false
@@ -34,10 +58,50 @@ inputs:
     description: 'Also count languages and stars from your private repositories. Requires "token" to be a personal access token of the card owner (Metadata: read-only is enough).'
     required: false
     default: 'false'
-  font_path:
-    description: 'Path (in your repository) to a custom .ttf/.otf/.woff/.woff2 font. Defaults to Bebas Neue (OFL).'
+  theme:
+    description: 'Color theme: glow, midnight, sunset, forest, ocean, mono, dracula, nord, tokyo-night, catppuccin, gruvbox, paper, snow, catppuccin-latte. The color inputs below override single colors.'
+    required: false
+    default: 'glow'
+  theme_light:
+    description: 'Optional theme shown to viewers using light mode (e.g. "paper"). When set, the card follows the viewer color scheme.'
     required: false
     default: ''
+  layout:
+    description: 'full (stats + languages), stats (stats only) or langs (languages only).'
+    required: false
+    default: 'full'
+  font:
+    description: 'Bundled font: bebas-neue, oswald, anton, rajdhani, space-grotesk, jetbrains-mono.'
+    required: false
+    default: 'bebas-neue'
+  font_path:
+    description: 'Path (in your repository) to a custom .ttf/.otf/.woff/.woff2 font. Overrides "font".'
+    required: false
+    default: ''
+  font_scale:
+    description: 'Text size multiplier (0.4-1.6). Defaults to a value tuned for the chosen font; use it to fit a custom font.'
+    required: false
+    default: ''
+  number_format:
+    description: 'full (1,234) or short (1.2k).'
+    required: false
+    default: 'full'
+  pattern:
+    description: 'Background texture: dots, grid or none.'
+    required: false
+    default: 'dots'
+  glow:
+    description: 'Show the pulsing glows ("true" or "false").'
+    required: false
+    default: 'true'
+  hide_border:
+    description: 'Hide the card border ("true" or "false").'
+    required: false
+    default: 'false'
+  animations:
+    description: 'Animate the card ("true" or "false").'
+    required: false
+    default: 'true'
   title_stats:
     description: 'Title of the stats column.'
     required: false
@@ -51,29 +115,29 @@ inputs:
     required: false
     default: 'Stars Earned,Public Repos,Followers,Following'
   accent:
-    description: 'Accent color: title underlines and border.'
+    description: 'Accent color: title underlines and border. Defaults to the theme.'
     required: false
-    default: '#e83151'
+    default: ''
   glow_primary:
-    description: 'Top-left glow color. Defaults to the accent color.'
+    description: 'Top-left glow color. Defaults to the theme (or to accent, when you set accent).'
     required: false
     default: ''
   glow_secondary:
-    description: 'Bottom-right glow color.'
+    description: 'Bottom-right glow color. Defaults to the theme.'
     required: false
-    default: '#147de5'
+    default: ''
   background:
-    description: 'Card background color.'
+    description: 'Card background color. Defaults to the theme.'
     required: false
-    default: '#141414'
+    default: ''
   text_color:
-    description: 'Main text color.'
+    description: 'Main text color. Defaults to the theme.'
     required: false
-    default: '#ffffff'
+    default: ''
   muted_color:
-    description: 'Secondary text color (labels, percentages).'
+    description: 'Secondary text color (labels, percentages). Defaults to the theme.'
     required: false
-    default: '#9a9a9a'
+    default: ''
   commit:
     description: 'Commit and push the SVG when it changes. Set to "false" to only generate it.'
     required: false
@@ -98,7 +162,6 @@ runs:
       shell: bash
       run: |
         node "$GITHUB_ACTION_PATH/src/generate.mjs"
-        echo "path=$GITHUB_WORKSPACE/$OUTPUT" >> "$GITHUB_OUTPUT"
       env:
         USERNAME: ${{ inputs.username }}
         GITHUB_TOKEN: ${{ inputs.token }}
@@ -108,6 +171,22 @@ runs:
         INCLUDE_FORKS: ${{ inputs.include_forks }}
         INCLUDE_PRIVATE: ${{ inputs.include_private }}
         FONT_PATH: ${{ inputs.font_path }}
+        CARD: ${{ inputs.card }}
+        NAME: ${{ inputs.name }}
+        TITLE: ${{ inputs.title }}
+        SUBTITLE: ${{ inputs.subtitle }}
+        ALIGN: ${{ inputs.align }}
+        UPPERCASE: ${{ inputs.uppercase }}
+        THEME: ${{ inputs.theme }}
+        THEME_LIGHT: ${{ inputs.theme_light }}
+        LAYOUT: ${{ inputs.layout }}
+        FONT: ${{ inputs.font }}
+        FONT_SCALE: ${{ inputs.font_scale }}
+        NUMBER_FORMAT: ${{ inputs.number_format }}
+        PATTERN: ${{ inputs.pattern }}
+        GLOW: ${{ inputs.glow }}
+        HIDE_BORDER: ${{ inputs.hide_border }}
+        ANIMATIONS: ${{ inputs.animations }}
         TITLE_STATS: ${{ inputs.title_stats }}
         TITLE_LANGS: ${{ inputs.title_langs }}
         LABELS: ${{ inputs.labels }}
@@ -138,6 +217,6 @@ runs:
         git commit -m "$COMMIT_MESSAGE"
         git push
       env:
-        OUTPUT: ${{ inputs.output }}
+        OUTPUT: ${{ steps.generate.outputs.file }}
         COMMIT: ${{ inputs.commit }}
         COMMIT_MESSAGE: ${{ inputs.commit_message }}
