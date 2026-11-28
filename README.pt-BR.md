@@ -22,7 +22,7 @@ Card animado de **estatísticas do GitHub** (GitHub stats) e **header de perfil*
 
 ## Como usar
 
-**1.** No repositório do seu perfil (o que tem o mesmo nome do seu usuário, ex. `octocat/octocat`), crie `.github/workflows/stats.yml`:
+**1.** No repositório do seu perfil (o que tem o mesmo nome do seu usuário, ex. `octocat/octocat`), crie `.github/workflows/stats.yml` (*Add file → Create new file*, e digite o nome completo com o ponto e as barras: arquivo fora de `.github/workflows/` é ignorado):
 
 ```yaml
 name: Update stats card
@@ -43,7 +43,7 @@ jobs:
       - uses: educoppi/readme-cards@v1
 ```
 
-**2.** Rode uma vez pela aba **Actions** (*Update stats card → Run workflow*). Isso cria o `assets/stats.svg`. Depois adicione no seu `README.md`:
+**2.** Rode uma vez pela aba **Actions**: escolha *Update stats card* na lista à esquerda e clique em *Run workflow* à direita. (Se a aba mostrar *Get started with GitHub Actions*, o arquivo não está em `.github/workflows/`: corrija o nome.) Isso cria o `assets/stats.svg`. Depois adicione no seu `README.md`:
 
 ```html
 <img src="assets/stats.svg" alt="Minhas estatísticas no GitHub" width="100%">

@@ -160,11 +160,11 @@
       </li>
       <li>
         <h3 data-i18n="g.s2t">Create the workflow file</h3>
-        <p data-i18n-html="g.s2">In the repository, click <i>Add file → Create new file</i>, name it as shown above the <b>Workflow</b> code (e.g. <code>.github/workflows/stats.yml</code>), paste the <b>Workflow</b> code from the editor above and commit.</p>
+        <p data-i18n-html="g.s2">In the repository, click <i>Add file → Create new file</i>, type the <b>full</b> name shown above the <b>Workflow</b> code, dot and slashes included: <code>.github/workflows/stats.yml</code> (GitHub creates the folders as you type each <code>/</code>). Paste the code and commit.</p>
       </li>
       <li>
         <h3 data-i18n="g.s3t">Run it once</h3>
-        <p data-i18n-html="g.s3">Open the <i>Actions</i> tab, choose <i>Update stats card</i> and click <i>Run workflow</i>. In under a minute it creates <code>assets/stats.svg</code>.</p>
+        <p data-i18n-html="g.s3">Open the <i>Actions</i> tab, choose <i>Update stats card</i> (or <i>Update profile header</i>) in the list on the left and click the <i>Run workflow</i> button on the right. In under a minute it creates the SVG in <code>assets/</code>. The header workflow already runs by itself when you commit it.</p>
       </li>
       <li>
         <h3 data-i18n="g.s4t">Show it in your README</h3>
@@ -173,6 +173,10 @@
     </ol>
 
     <div class="faq">
+      <details>
+        <summary data-i18n="f.q6">The Actions tab shows "Get started with GitHub Actions" and there is no Run workflow button</summary>
+        <p data-i18n-html="f.a6">GitHub didn't find your workflow. It only reads files inside the <code>.github/workflows/</code> folder, so check the path in the <i>Code</i> tab: a file at <code>workflows/stats.yml</code> or <code>github/workflows/stats.yml</code> (without the dot) is ignored. Open the file, click the pencil, fix the name to <code>.github/workflows/stats.yml</code> and commit. Also check that it is on the default branch (usually <code>main</code>).</p>
+      </details>
       <details>
         <summary data-i18n="f.q1">The action failed with "Permission denied" when pushing</summary>
         <p data-i18n-html="f.a1">Go to <i>Settings → Actions → General → Workflow permissions</i>, choose <i>Read and write permissions</i> and run it again. The workflow already asks for <code>contents: write</code>, but some accounts and organizations restrict it.</p>
