@@ -1,5 +1,5 @@
 name: 'README Cards: GitHub Stats & Profile Header'
-description: 'Animated GitHub stats card and profile header (SVG) for your profile README, with themes, fonts and layouts.'
+description: 'Animated GitHub stats card, contribution streak card and profile header (SVG) for your profile README, with themes, fonts and layouts.'
 author: 'Eduardo Coppi'
 branding:
   icon: 'bar-chart-2'
@@ -15,11 +15,11 @@ inputs:
     required: false
     default: ${{ github.token }}
   card:
-    description: 'Which card to build: stats (GitHub stats and languages) or header (a profile banner with name, title and subtitle).'
+    description: 'Which card to build: stats (GitHub stats and languages), header (a profile banner with name, title and subtitle) or streak (total contributions, current and longest streak).'
     required: false
     default: 'stats'
   output:
-    description: 'Where to write the SVG, relative to the repository root. Defaults to assets/stats.svg, or assets/header.svg for the header card.'
+    description: 'Where to write the SVG, relative to the repository root. Defaults to assets/<card>.svg (assets/stats.svg, assets/header.svg or assets/streak.svg).'
     required: false
     default: ''
   name:
@@ -42,6 +42,18 @@ inputs:
     description: 'Header card: write the texts in capitals ("true" or "false").'
     required: false
     default: 'true'
+  streak_style:
+    description: 'Streak card: ring, flame, pulse or calendar (the last 26 weeks of contributions).'
+    required: false
+    default: 'ring'
+  streak_labels:
+    description: 'Streak card: 4 comma-separated texts, in this order: total, current streak, longest streak, and the word for "present".'
+    required: false
+    default: 'Total Contributions,Current Streak,Longest Streak,Present'
+  date_locale:
+    description: 'Streak card: language of the dates, e.g. en-US or pt-BR.'
+    required: false
+    default: 'en-US'
   langs_count:
     description: 'How many languages to show (1-8).'
     required: false
@@ -83,7 +95,7 @@ inputs:
     required: false
     default: ''
   number_format:
-    description: 'full (1,234) or short (1.2k).'
+    description: 'Stats and streak cards: full (1,234) or short (1.2k).'
     required: false
     default: 'full'
   scene:
@@ -185,6 +197,9 @@ runs:
         SUBTITLE: ${{ inputs.subtitle }}
         ALIGN: ${{ inputs.align }}
         UPPERCASE: ${{ inputs.uppercase }}
+        STREAK_STYLE: ${{ inputs.streak_style }}
+        STREAK_LABELS: ${{ inputs.streak_labels }}
+        DATE_LOCALE: ${{ inputs.date_locale }}
         THEME: ${{ inputs.theme }}
         THEME_LIGHT: ${{ inputs.theme_light }}
         LAYOUT: ${{ inputs.layout }}

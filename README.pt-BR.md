@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português**
 
-Card animado de **estatísticas do GitHub** (GitHub stats) e **header de perfil** para o README do seu perfil: brilhos pulsando, seus principais números, as linguagens que você mais usa e um banner combinando com o seu nome. Ele é gerado por uma GitHub Action **dentro do seu próprio repositório** e atualizado todo dia, sem depender de um servidor externo que pode cair ou estourar o limite de requisições.
+Card animado de **estatísticas do GitHub** (GitHub stats), card de **sequência de contribuições** (streak) e **header de perfil** para o README do seu perfil: brilhos pulsando, seus principais números, as linguagens que você mais usa, sua sequência e um banner combinando com o seu nome. Ele é gerado por uma GitHub Action **dentro do seu próprio repositório** e atualizado todo dia, sem depender de um servidor externo que pode cair ou estourar o limite de requisições.
 
 ![Card de exemplo](examples/preview.svg)
 
@@ -12,6 +12,7 @@ Card animado de **estatísticas do GitHub** (GitHub stats) e **header de perfil*
 
 - Estrelas, repositórios públicos, seguidores e seguindo
 - Um **header de perfil** combinando, com seu nome, título e subtítulo
+- Um **card de sequência**: total de contribuições, sequência atual e maior sequência, em 4 estilos animados
 - Linguagens mais usadas, pelo volume de código nos seus repositórios (forks ficam de fora por padrão)
 - Animado: brilhos pulsando, linhas que se desenham e barras que crescem (e respeita `prefers-reduced-motion`)
 - 14 temas, 6 fontes gratuitas e 3 layouts, além de qualquer cor, título, rótulo ou fonte sua
@@ -90,6 +91,54 @@ Ele gera o `assets/header.svg`:
 
 Todas as opções de visual (tema, `theme_light`, fonte, cores, textura, brilhos, borda, animações) também valem para o header, então ele pode combinar com o card de estatísticas. Para mudar os textos depois, basta editar o arquivo do workflow. Você também pode montar no [editor](https://educoppi.github.io/readme-cards/) e baixar o SVG direto.
 
+## Card de sequência
+
+O total de contribuições, sua sequência atual e sua maior sequência (streak), em quatro estilos animados. Crie `.github/workflows/streak.yml`:
+
+```yaml
+name: Update streak card
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # todo dia às 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  streak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: educoppi/readme-cards@v1
+        with:
+          card: streak
+          streak_style: ring # ring, flame, pulse ou calendar
+          streak_labels: 'Contribuições,Sequência atual,Maior sequência,Hoje'
+          date_locale: pt-BR
+```
+
+Ele gera `assets/streak.svg`. O tamanho é o mesmo do card de estatísticas com `layout: stats` ou `layout: langs`, então com `width="49%"` os dois ficam lado a lado:
+
+```html
+<img src="assets/stats.svg" alt="Estatísticas do GitHub" width="49%">
+<img src="assets/streak.svg" alt="Sequência de contribuições no GitHub" width="49%">
+```
+
+| `ring` | `flame` |
+| --- | --- |
+| ![Estilo anel](examples/streak/ring.svg) | ![Estilo chama](examples/streak/flame.svg) |
+| **`pulse`** | **`calendar`** |
+| ![Estilo pulso](examples/streak/pulse.svg) | ![Estilo calendário](examples/streak/calendar.svg) |
+
+- `ring` vai se completando conforme a sequência atual se aproxima do seu recorde.
+- `calendar` mostra suas últimas 26 semanas de contribuições, como o gráfico do seu perfil.
+- Os dias são contados em UTC, como no calendário de contribuições do GitHub. A sequência não quebra enquanto hoje ainda não tem contribuições: ela só termina depois que um dia inteiro passa sem nenhuma.
+- Contribuições em repositórios privados só contam se você ativou *Include private contributions on my profile* nas configurações do seu perfil no GitHub.
+
+Tema, fonte, cores, cenário e efeitos funcionam como nos outros cards. O `GITHUB_TOKEN` padrão basta.
+
 ## Opções
 
 Todas são opcionais.
@@ -97,13 +146,16 @@ Todas são opcionais.
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
 | `username` | dono do repositório | Usuário do GitHub do card |
-| `card` | `stats` | `stats` ou `header` ([header do perfil](#header-do-perfil)) |
-| `output` | `assets/stats.svg` (`assets/header.svg` no header) | Onde salvar o SVG, a partir da raiz do repositório |
+| `card` | `stats` | `stats`, `header` ([header do perfil](#header-do-perfil)) ou `streak` ([card de sequência](#card-de-sequência)) |
+| `output` | `assets/<card>.svg` | Onde salvar o SVG, a partir da raiz do repositório |
 | `name` | usuário | Header: o nome grande |
 | `title` | | Header: a linha abaixo do nome |
 | `subtitle` | | Header: a linha pequena de baixo |
 | `align` | `center` | Header: `center` ou `left` |
 | `uppercase` | `true` | Header: escrever os textos em maiúsculas |
+| `streak_style` | `ring` | Sequência: `ring`, `flame`, `pulse` ou `calendar` |
+| `streak_labels` | `Total Contributions,Current Streak,Longest Streak,Present` | Sequência: os 4 textos, nessa ordem (o último fecha o período do total) |
+| `date_locale` | `en-US` | Sequência: idioma das datas, ex.: `pt-BR` |
 | `langs_count` | `5` | Quantas linguagens mostrar (1–8) |
 | `exclude_langs` | | Linguagens a ignorar, separadas por vírgula, ex. `HTML,CSS` |
 | `include_forks` | `false` | Contar também as linguagens dos forks |
@@ -117,7 +169,7 @@ Todas são opcionais.
 | `font` | `bebas-neue` | `bebas-neue`, `oswald`, `anton`, `rajdhani`, `space-grotesk` ou `jetbrains-mono` |
 | `font_path` | | Caminho no seu repositório para uma fonte sua `.ttf`, `.otf`, `.woff` ou `.woff2` (substitui `font`) |
 | `font_scale` | ajustado por fonte | Multiplicador do tamanho do texto, 0.4–1.6. Útil para encaixar uma fonte sua |
-| `number_format` | `full` | `full` (1,234) ou `short` (1.2k) |
+| `number_format` | `full` | Estatísticas e sequência: `full` (1,234) ou `short` (1.2k) |
 | `scene` | `none` | Fundo temático, veja [Cenários e efeitos](#cenários-e-efeitos) |
 | `effects` | | Camadas animadas, separadas por vírgula: `rain`, `snow`, `stars`, `fireflies`, `embers`, `binary` |
 | `pattern` | `dots` | Textura do fundo: `dots`, `grid` ou `none` |
@@ -267,6 +319,8 @@ O que aparece no card: só as porcentagens somadas das linguagens (e as estrelas
 3. Gera um SVG com a fonte embutida (o GitHub não carrega fontes externas em imagens do README) e só faz commit se algo mudou.
 
 Para dados públicos o `GITHUB_TOKEN` padrão basta. Nesse caso ele serve apenas para aumentar o limite de requisições da API.
+
+Já o card de sequência lê o calendário de contribuições pela API GraphQL do GitHub (uma requisição a cada quatro anos de conta). Essa API sempre exige um token, e o `GITHUB_TOKEN` padrão funciona.
 
 ## Rodar localmente
 

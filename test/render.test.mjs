@@ -2,7 +2,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { demoData, INPUT_DEFAULTS, render, renderCard, renderHeader, resolveOptions } from '../src/render.mjs'
+import {
+  appliesTo,
+  computeStreaks,
+  demoData,
+  demoStreakData,
+  INPUT_DEFAULTS,
+  render,
+  renderCard,
+  renderHeader,
+  resolveOptions,
+  STREAK_STYLES,
+  streakData,
+} from '../src/render.mjs'
 import { textWidth } from '../src/metrics.mjs'
 import { EFFECTS, SCENES } from '../src/scenes.mjs'
 import { FONTS, LAYOUTS, PATTERNS, THEMES } from '../src/themes.mjs'
@@ -180,4 +192,88 @@ test('action.yml declares every visual input', async () => {
     assert.match(yml, new RegExp(`^  ${key}:$`, 'm'), `input ${key}`)
     assert.match(yml, new RegExp(`${key.toUpperCase()}: \\$\\{\\{ inputs\\.${key} \\}\\}`), `env ${key}`)
   }
+})
+
+// ---------- streak card ----------
+const day = (offset, base = '2026-03-10') => new Date(Date.parse(`${base}T00:00:00Z`) + offset * 86400000).toISOString().slice(0, 10)
+const days = (list) => list.map(([offset, count]) => ({ date: day(offset), count }))
+
+test('streaks: longest, current and total', () => {
+  // record of 3 days, a gap, then 2 days ending today
+  const s = computeStreaks(days([[-10, 1], [-9, 2], [-8, 1], [-5, 0], [-1, 4], [0, 1]]), day(0))
+  assert.equal(s.total, 9)
+  assert.equal(s.first, day(-10))
+  assert.deepEqual(s.longest, { length: 3, start: day(-10), end: day(-8) })
+  assert.deepEqual(s.current, { length: 2, start: day(-1), end: day(0) })
+})
+
+test('streaks: today without contributions does not break the streak yet', () => {
+  const s = computeStreaks(days([[-3, 1], [-2, 1], [-1, 1], [0, 0]]), day(0))
+  assert.deepEqual(s.current, { length: 3, start: day(-3), end: day(-1) })
+  assert.equal(computeStreaks(days([[-3, 1], [-2, 1]]), day(0)).current.length, 0)
+})
+
+test('streaks: future and repeated days, empty calendar', () => {
+  const s = computeStreaks(days([[0, 2], [0, 2], [1, 5]]), day(0))
+  assert.equal(s.total, 2, 'repeated days count once, future days not at all')
+  const none = computeStreaks([], day(0))
+  assert.deepEqual([none.total, none.first, none.current.length, none.longest.length], [0, null, 0, 0])
+})
+
+test('streak: every style, theme and font renders', () => {
+  const data = demoStreakData('2026-03-10')
+  for (const streak_style of STREAK_STYLES)
+    for (const theme of Object.keys(THEMES))
+      for (const font of Object.keys(FONTS)) {
+        const svg = renderCard(data, resolveOptions({ card: 'streak', streak_style, theme, font }))
+        assert.match(svg, /^<svg [^>]*viewBox="0 0 600 380"/)
+        assert.doesNotMatch(svg, /undefined|NaN|null|\[object|Infinity/, `${streak_style}/${theme}/${font}`)
+      }
+})
+
+test('streak: texts, dates and locale', () => {
+  const data = demoStreakData('2026-03-10')
+  const svg = renderCard(data, resolveOptions({ card: 'streak' }))
+  for (const s of ['>TOTAL CONTRIBUTIONS<', '>CURRENT STREAK<', '>LONGEST STREAK<', `>${data.current.length}<`, `>${data.longest.length}<`, '- Present<'])
+    assert.ok(svg.includes(s), s)
+  const pt = renderCard(data, resolveOptions({ card: 'streak', date_locale: 'pt-BR', streak_labels: 'Total,Atual,Maior,Hoje' }))
+  assert.match(pt, />ATUAL</)
+  assert.match(pt, /de mar\.|mar\./)
+  assert.throws(() => resolveOptions({ card: 'streak', streak_labels: 'a,b' }), /streak_labels needs 4/)
+  assert.throws(() => resolveOptions({ card: 'streak', streak_style: 'neon' }), /streak_style must be one of/)
+  assert.throws(() => resolveOptions({ card: 'streak', date_locale: 'not a locale!' }), /date_locale/)
+})
+
+test('streak: no streak going shows the last active day, so the card does not change every day', () => {
+  const data = streakData(days([[-20, 1], [-19, 1], [-6, 3]]), day(0))
+  const svg = renderCard(data, resolveOptions({ card: 'streak' }))
+  assert.equal(data.current.length, 0)
+  assert.match(svg, />Mar 4</)
+  assert.doesNotMatch(svg, />Mar 10</)
+  assert.doesNotMatch(svg, /class="sk-arc"/, 'an empty ring has no progress arc')
+})
+
+test('streak: ring progress follows current / longest, calendar marks today', () => {
+  const ring = renderCard(streakData(days([[-9, 1], [-8, 1], [-7, 1], [-6, 1], [-1, 1], [0, 1]]), day(0)), resolveOptions({ card: 'streak' }))
+  assert.match(ring, /class="sk-arc"[^>]*stroke-dasharray="44 100"/)
+  const cal = renderCard(demoStreakData('2026-03-10'), resolveOptions({ card: 'streak', streak_style: 'calendar' }))
+  assert.equal((cal.match(/class="sk-pop"/g) || []).length, 26)
+  assert.match(cal, /class="st sk-today"/)
+})
+
+test('streak: scenes, effects and the no-animation fallback', () => {
+  const data = demoStreakData('2026-03-10')
+  for (const streak_style of STREAK_STYLES) {
+    const svg = renderCard(data, resolveOptions({ card: 'streak', streak_style, scene: 'space', effects: 'stars', animations: 'false' }))
+    assert.match(svg, /class="scene"/)
+    assert.doesNotMatch(svg, /@keyframes/)
+  }
+  assert.equal(renderCard(data, resolveOptions({ card: 'streak' })), renderCard(data, resolveOptions({ card: 'streak' })))
+})
+
+test('inputs belong to the right cards', () => {
+  assert.ok(appliesTo('number_format', 'stats') && appliesTo('number_format', 'streak'))
+  assert.ok(!appliesTo('number_format', 'header'))
+  assert.ok(!appliesTo('streak_style', 'stats') && appliesTo('streak_style', 'streak'))
+  assert.ok(appliesTo('theme', 'header') && appliesTo('theme', 'streak'))
 })

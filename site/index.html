@@ -64,6 +64,7 @@
       <div class="tabs" role="tablist" aria-label="Card">
         <button type="button" role="tab" data-card="stats" class="on" data-i18n="tab.stats">Stats card</button>
         <button type="button" role="tab" data-card="header" data-i18n="tab.header">Profile header</button>
+        <button type="button" role="tab" data-card="streak" data-i18n="tab.streak">Streak card</button>
       </div>
       <div class="preview-bar">
         <div class="seg" role="group" aria-label="Preview background">
@@ -102,6 +103,7 @@
         <label><span data-i18n="c.themeLight">Light mode theme</span><select data-input="theme_light"></select></label>
         <label data-only="stats"><span data-i18n="c.layout">Layout</span><select data-input="layout"></select></label>
         <label data-only="header"><span data-i18n="c.align">Alignment</span><select data-input="align"></select></label>
+        <label data-only="streak"><span data-i18n="c.streakStyle">Style</span><select data-input="streak_style"></select></label>
         <label><span data-i18n="c.pattern">Texture</span><select data-input="pattern"></select></label>
         <div class="toggles">
           <label class="check"><input type="checkbox" data-input="glow"> <span data-i18n="c.glow">Glows</span></label>
@@ -129,8 +131,10 @@
         <label data-only="stats"><span data-i18n="c.titleStats">Stats title</span><input type="text" data-input="title_stats"></label>
         <label data-only="stats"><span data-i18n="c.titleLangs">Languages title</span><input type="text" data-input="title_langs"></label>
         <label data-only="stats"><span data-i18n="c.labels">Stat names (stars, repos, followers, following)</span><input type="text" data-input="labels"></label>
-        <label data-only="stats"><span data-i18n="c.numbers">Numbers</span><select data-input="number_format"></select></label>
-        <button type="button" id="translate" class="link" data-only="stats" data-i18n="c.translate">Use Portuguese titles</button>
+        <label data-only="streak"><span data-i18n="c.streakLabels">Texts (total, current, longest, "present")</span><input type="text" data-input="streak_labels"></label>
+        <label data-only="streak"><span data-i18n="c.dateLocale">Date language</span><input type="text" data-input="date_locale" placeholder="en-US"></label>
+        <label data-only="stats streak"><span data-i18n="c.numbers">Numbers</span><select data-input="number_format"></select></label>
+        <button type="button" id="translate" class="link" data-only="stats streak" data-i18n="c.translate">Use Portuguese titles</button>
       </fieldset>
 
       <fieldset>

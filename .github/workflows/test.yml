@@ -79,9 +79,24 @@ jobs:
           effects: 'rain,fireflies'
           commit: 'false'
 
+      - name: Streak card (real contributions, GraphQL with the default token)
+        uses: ./
+        with:
+          card: streak
+          output: out/streak.svg
+          commit: 'false'
+
+      - name: Streak card styles
+        run: |
+          for style in flame pulse calendar; do
+            DEMO=1 CARD=streak STREAK_STYLE=$style DATE_LOCALE=pt-BR OUTPUT=out/streak-$style.svg node src/generate.mjs
+          done
+
       - name: Check output
         run: |
           test -s out/real.svg && test -s out/custom.svg && test -s out/themed.svg && test -s out/custom-font.svg
+          grep -q 'TOTAL CONTRIBUTIONS' out/streak.svg
+          grep -q 'class="sk-pop"' out/streak-calendar.svg
           grep -q 'JANE DOE' assets/header.svg
           grep -q 'class="scene"' assets/header.svg
           grep -q 'id="rnA"' assets/header.svg

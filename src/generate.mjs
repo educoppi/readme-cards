@@ -7,7 +7,17 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { demoData, fontFace, FONT_EXTENSIONS, INPUT_DEFAULTS, renderCard, resolveOptions, toPercentages } from './render.mjs'
+import {
+  demoData,
+  demoStreakData,
+  fontFace,
+  FONT_EXTENSIONS,
+  INPUT_DEFAULTS,
+  renderCard,
+  resolveOptions,
+  streakData,
+  toPercentages,
+} from './render.mjs'
 import { FONTS } from './themes.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -27,7 +37,7 @@ const options = resolveOptions(inputs, { customFont: Boolean(fontPath), username
 const config = {
   username,
   token: env('GITHUB_TOKEN'),
-  output: fromWorkspace(env('OUTPUT', options.card === 'header' ? 'assets/header.svg' : 'assets/stats.svg')),
+  output: fromWorkspace(env('OUTPUT', `assets/${options.card}.svg`)),
   exclude: new Set(env('EXCLUDE_LANGS').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)),
   includeForks: env('INCLUDE_FORKS', 'false') === 'true',
   includePrivate: env('INCLUDE_PRIVATE', 'false') === 'true',
@@ -118,6 +128,50 @@ async function fetchData() {
   }
 }
 
+// The contribution calendar is only in the GraphQL API, which always needs a token (GITHUB_TOKEN is enough).
+async function graphql(query, variables) {
+  if (!config.token) throw new Error('The streak card needs a token to read contributions (the default GITHUB_TOKEN of the workflow is enough).')
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json', 'User-Agent': 'readme-cards' },
+    body: JSON.stringify({ query, variables }),
+  })
+  if (res.status === 401) throw new Error('The token is invalid or expired (HTTP 401). Create a new one and update the secret.')
+  const body = await res.json().catch(() => null)
+  if (!res.ok || !body || body.errors) throw new Error(`GitHub GraphQL ${res.status}: ${JSON.stringify(body?.errors ?? body)}`)
+  return body.data
+}
+
+// One contributionsCollection covers at most a year, so ask for each year since the account was created.
+async function fetchStreak() {
+  if (!config.username) throw new Error('USERNAME is required (the GitHub user to build the card for).')
+  const login = config.username
+  const { user } = await graphql('query($login:String!){user(login:$login){createdAt}}', { login })
+  if (!user) throw new Error(`GitHub user "${login}" not found.`)
+  const now = new Date()
+  const firstYear = new Date(user.createdAt).getUTCFullYear()
+  const lastYear = now.getUTCFullYear()
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i)
+  const days = []
+  for (let i = 0; i < years.length; i += 4) {
+    const chunk = years.slice(i, i + 4)
+    const fields = chunk
+      .map((y) => {
+        const from = y === firstYear ? user.createdAt : `${y}-01-01T00:00:00Z`
+        const to = y === lastYear ? now.toISOString() : `${y}-12-31T23:59:59Z`
+        return `y${y}:contributionsCollection(from:"${from}",to:"${to}"){contributionCalendar{weeks{contributionDays{date contributionCount}}}}`
+      })
+      .join(' ')
+    const data = await graphql(`query($login:String!){user(login:$login){${fields}}}`, { login })
+    for (const y of chunk) {
+      for (const week of data.user[`y${y}`].contributionCalendar.weeks) {
+        for (const d of week.contributionDays) days.push({ date: d.date, count: d.contributionCount })
+      }
+    }
+  }
+  return streakData(days, now.toISOString().slice(0, 10))
+}
+
 // ---------- font ----------
 function fontCss() {
   const path = fontPath || join(here, '..', 'fonts', FONTS[options.fontKey].file)
@@ -126,12 +180,16 @@ function fontCss() {
   return fontFace(readFileSync(path).toString('base64'), ext, options.fontWeight)
 }
 
-// the header card is static: no API calls
-const data = options.card === 'header' ? null : config.demo ? demoData(options.langsCount) : await fetchData()
+async function loadData() {
+  if (options.card === 'header') return null // static: no API calls
+  if (options.card === 'streak') return config.demo ? demoStreakData() : fetchStreak()
+  return config.demo ? demoData(options.langsCount) : fetchData()
+}
+const data = await loadData()
 mkdirSync(dirname(config.output), { recursive: true })
 writeFileSync(config.output, renderCard(data, options, fontCss()))
 console.log(`readme-cards: wrote ${config.output}`)
-if (data) console.log(JSON.stringify(data))
+if (data) console.log(JSON.stringify({ ...data, days: undefined }))
 if (process.env.GITHUB_OUTPUT) {
   const file = relative(workspace, config.output).split('\\').join('/')
   appendFileSync(process.env.GITHUB_OUTPUT, `path=${config.output}\nfile=${file}\n`)

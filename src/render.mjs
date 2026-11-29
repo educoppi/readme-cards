@@ -4,11 +4,14 @@
 // Two cards share the same look (theme, font, glows, texture, border):
 //   card: stats   -> GitHub stats + most used languages (needs data from the API)
 //   card: header  -> a profile banner with name, title and subtitle (no data needed)
+//   card: streak  -> total contributions, current and longest streak (needs the contribution calendar)
 import { languageColor } from './colors.mjs'
 import { textWidth } from './metrics.mjs'
 import { decorations, parseEffects, SCENES } from './scenes.mjs'
 export { EFFECTS, SCENES } from './scenes.mjs'
 import { FONTS, LAYOUTS, PATTERNS, THEMES } from './themes.mjs'
+import { checkLocale, STREAK_STYLES, streakParts } from './streak.mjs'
+export { computeStreaks, demoStreakData, STREAK_STYLES, streakData } from './streak.mjs'
 
 // Visual inputs, keyed by their action.yml names. An empty string means "use the theme / font default".
 export const INPUT_DEFAULTS = {
@@ -23,6 +26,9 @@ export const INPUT_DEFAULTS = {
   title_langs: 'Most Used Languages',
   labels: 'Stars Earned,Public Repos,Followers,Following',
   number_format: 'full',
+  streak_style: 'ring',
+  streak_labels: 'Total Contributions,Current Streak,Longest Streak,Present',
+  date_locale: 'en-US',
   name: '',
   title: '',
   subtitle: '',
@@ -42,12 +48,16 @@ export const INPUT_DEFAULTS = {
   muted_color: '',
 }
 
-// Inputs that only mean something for one of the cards (the rest are shared).
+// Inputs that only mean something for some of the cards (an input listed under no card is shared by all).
 export const CARD_ONLY_INPUTS = {
   stats: ['layout', 'langs_count', 'title_stats', 'title_langs', 'labels', 'number_format'],
   header: ['name', 'title', 'subtitle', 'align', 'uppercase'],
+  streak: ['streak_style', 'streak_labels', 'date_locale', 'number_format'],
 }
-export const CARDS = ['stats', 'header']
+/** Whether `input` means anything on `card`. */
+export const appliesTo = (input, card) =>
+  CARD_ONLY_INPUTS[card].includes(input) || !Object.values(CARD_ONLY_INPUTS).some((list) => list.includes(input))
+export const CARDS = ['stats', 'header', 'streak']
 export const ALIGNS = ['center', 'left']
 
 const COLOR_INPUTS = {
@@ -107,6 +117,13 @@ export function resolveOptions(inputs = {}, { customFont = false, username = '' 
     throw new Error(`labels needs 4 comma-separated names (stars, repos, followers, following), got "${get('labels')}"`)
   }
 
+  const streakLabels = get('streak_labels').split(',').map((s) => s.trim())
+  if (streakLabels.length !== 4 || streakLabels.some((l) => !l)) {
+    throw new Error(
+      `streak_labels needs 4 comma-separated names (total, current streak, longest streak, and the word for "present"), got "${get('streak_labels')}"`,
+    )
+  }
+
   const fontKey = customFont ? null : oneOf('font', get('font'), Object.keys(FONTS))
   const font = fontKey ? FONTS[fontKey] : { name: 'Custom', weight: 400, scale: 1 }
   let fontScale = font.scale
@@ -131,6 +148,9 @@ export function resolveOptions(inputs = {}, { customFont = false, username = '' 
     titleLangs: get('title_langs'),
     labels,
     numberFormat: oneOf('number_format', get('number_format'), ['full', 'short']),
+    streakStyle: oneOf('streak_style', get('streak_style'), STREAK_STYLES),
+    streakLabels,
+    dateLocale: checkLocale(get('date_locale')),
     name,
     title: get('title'),
     subtitle: get('subtitle'),
@@ -206,7 +226,7 @@ function paletteCss(p, glow) {
 }
 
 /** Everything around the content: styles, glows, texture, bottom gradient and border. */
-function frame({ W, H, o, fontCss, summary, body }) {
+function frame({ W, H, o, fontCss, summary, body, css = '' }) {
   const patterns = {
     dots: `<pattern id="pt" width="24" height="24" patternUnits="userSpaceOnUse"><circle class="tx" cx="2" cy="2" r="1" fill-opacity=".05"/></pattern>`,
     grid: `<pattern id="pt" width="32" height="32" patternUnits="userSpaceOnUse"><path class="tx" d="M0 0h32v1H1v31H0z" fill-opacity=".045"/></pattern>`,
@@ -221,6 +241,7 @@ function frame({ W, H, o, fontCss, summary, body }) {
     @keyframes draw{from{transform:scaleX(0)}}
     .rise{animation:rise 1s cubic-bezier(.22,1,.36,1) both}
     @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+    ${css}
     @media (prefers-reduced-motion: reduce){*{animation:none!important}}`
     : ''
   const lightCss = o.light ? `\n    @media (prefers-color-scheme: light){${paletteCss(o.light, o.glow)}}` : ''
@@ -391,7 +412,21 @@ export function renderHeader(options, fontCss = '') {
   return frame({ W, H, o, fontCss, summary, body })
 }
 
-/** Renders whichever card the options ask for. `data` is only used by the stats card. */
+// ---------- streak card ----------
+/**
+ * Builds the streak SVG (600 x 380, the size of the stats-only card, so the two sit side by side).
+ * @param data    the result of streakData() or demoStreakData()
+ * @param options the result of resolveOptions() (card: 'streak')
+ * @param fontCss the @font-face rule from fontFace(), or '' to fall back to system fonts
+ */
+export function renderStreak(data, options, fontCss = '') {
+  const { body, summary, css } = streakParts(data, options, formatNumber)
+  return frame({ W: 600, H: 380, o: options, fontCss, summary, body, css })
+}
+
+/** Renders whichever card the options ask for. The header card needs no `data`. */
 export function renderCard(data, options, fontCss = '') {
-  return options.card === 'header' ? renderHeader(options, fontCss) : render(data, options, fontCss)
+  if (options.card === 'header') return renderHeader(options, fontCss)
+  if (options.card === 'streak') return renderStreak(data, options, fontCss)
+  return render(data, options, fontCss)
 }

@@ -24,7 +24,7 @@ if (!shared) {
   }</div>`
   throw new Error('readme-cards: src/render.mjs not found (serve the site with node scripts/serve.mjs)')
 }
-const { ALIGNS, CARD_ONLY_INPUTS, DEMO_BYTES, EFFECTS, fontFace, INPUT_DEFAULTS, renderCard, resolveOptions, SCENES, toPercentages, FONTS, LAYOUTS, PATTERNS, THEMES } = shared
+const { ALIGNS, appliesTo, DEMO_BYTES, demoStreakData, EFFECTS, fontFace, INPUT_DEFAULTS, renderCard, resolveOptions, SCENES, STREAK_STYLES, toPercentages, FONTS, LAYOUTS, PATTERNS, THEMES } = shared
 
 const DEFAULTS = { ...INPUT_DEFAULTS, exclude_langs: '' }
 const COLOR_KEYS = ['background', 'text_color', 'muted_color', 'accent', 'glow_primary', 'glow_secondary']
@@ -54,14 +54,16 @@ function writeHash() {
   history.replaceState(null, '', params.size ? `#${params}` : location.pathname)
 }
 // Only what differs from the defaults, and only what the current card uses.
-const ONLY = { ...CARD_ONLY_INPUTS, stats: [...CARD_ONLY_INPUTS.stats, 'exclude_langs'] }
+const uses = (key, card) => (key === 'exclude_langs' ? card === 'stats' : appliesTo(key, card))
 function changedInputs() {
-  const other = ONLY[state.inputs.card === 'header' ? 'stats' : 'header']
-  return Object.entries(state.inputs).filter(([k, v]) => !other.includes(k) && String(v).trim() !== DEFAULTS[k])
+  return Object.entries(state.inputs).filter(([k, v]) => uses(k, state.inputs.card) && String(v).trim() !== DEFAULTS[k])
 }
 // The header falls back to the username; in the preview, to the loaded user or a placeholder.
 const currentOptions = () => resolveOptions(state.inputs, { username: state.source.user || t('c.yourName') })
 const isHeader = () => state.inputs.card === 'header'
+const isStreak = () => state.inputs.card === 'streak'
+// Contributions are only in the GraphQL API, which needs a token: the preview always shows sample days.
+const streakSample = demoStreakData()
 
 // ---------- fonts ----------
 const fontCache = {}
@@ -100,7 +102,7 @@ async function update() {
 
   const exclude = new Set(state.inputs.exclude_langs.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))
   const bytes = Object.fromEntries(Object.entries(state.source.bytes).filter(([name]) => !exclude.has(name.toLowerCase())))
-  const data = { stats: state.source.stats, languages: toPercentages(bytes, options.langsCount) }
+  const data = isStreak() ? streakSample : { stats: state.source.stats, languages: toPercentages(bytes, options.langsCount) }
   const css = fontFace(await fontBase64(options.fontKey), 'woff2', options.fontWeight)
   if (id !== renderId) return
 
@@ -110,7 +112,7 @@ async function update() {
   $('#card').src = url
   if (lastUrl) URL.revokeObjectURL(lastUrl)
   lastUrl = url
-  $('#card').classList.toggle('half', !isHeader() && options.layout !== 'full')
+  $('#card').classList.toggle('half', isStreak() || (!isHeader() && options.layout !== 'full'))
 
   syncControls(options)
   writeCode(options)
@@ -119,7 +121,7 @@ async function update() {
 }
 
 function showStatus() {
-  const [key, vars] = isHeader() ? ['preview.header'] : state.status
+  const [key, vars] = isHeader() ? ['preview.header'] : isStreak() ? ['preview.streak'] : state.status
   $('#status').textContent = t(key, vars)
 }
 
@@ -128,6 +130,8 @@ const yamlString = (v) => `'${String(v).replace(/'/g, "''")}'`
 function writeCode(options) {
   const withLines = changedInputs().map(([k, v]) => `          ${k}: ${yamlString(String(v).trim())}`)
   const header = isHeader()
+  const card = state.inputs.card
+  const NAMES = { stats: 'Update stats card', header: 'Update profile header', streak: 'Update streak card' }
   // The header has no data to refresh: it runs when this file is committed (and by hand), not on a schedule.
   const trigger = header
     ? `  push:
@@ -136,9 +140,9 @@ function writeCode(options) {
     : `  schedule:
     - cron: '0 6 * * *' # every day at 06:00 UTC
   workflow_dispatch:`
-  $('#workflow-file').textContent = `.github/workflows/${header ? 'header' : 'stats'}.yml`
-  $('#both-hint').textContent = header ? t('code.bothHeader') : ''
-  $('#yaml').textContent = `name: ${header ? 'Update profile header' : 'Update stats card'}
+  $('#workflow-file').textContent = `.github/workflows/${card}.yml`
+  $('#both-hint').textContent = header ? t('code.bothHeader') : isStreak() ? t('code.bothStreak') : ''
+  $('#yaml').textContent = `name: ${NAMES[card]}
 
 on:
 ${trigger}
@@ -147,7 +151,7 @@ permissions:
   contents: write
 
 jobs:
-  ${header ? 'header' : 'stats'}:
+  ${card}:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -156,6 +160,8 @@ jobs:
   if (header) {
     const alt = [options.name, options.title].filter(Boolean).join(' — ').replace(/"/g, '&quot;')
     $('#snippet').textContent = `<img src="assets/header.svg" alt="${alt}" width="100%">`
+  } else if (isStreak()) {
+    $('#snippet').textContent = `<img src="assets/streak.svg" alt="GitHub contribution streak" width="49%">`
   } else {
     const width = options.layout === 'full' ? '100%' : '49%'
     $('#snippet').textContent = `<img src="assets/stats.svg" alt="GitHub stats" width="${width}">`
@@ -178,6 +184,7 @@ function fillSelects() {
   ).join('')
   $('[data-input=font]').innerHTML = Object.entries(FONTS).map(([k, v]) => opt(k, v.name)).join('')
   $('[data-input=align]').innerHTML = ALIGNS.map((k) => opt(k, t(`opt.${k}`))).join('')
+  $('[data-input=streak_style]').innerHTML = STREAK_STYLES.map((k) => opt(k, t(`streak.${k}`))).join('')
   $('[data-input=number_format]').innerHTML = opt('full', t('opt.numFull')) + opt('short', t('opt.numShort'))
 
   $('#colors').innerHTML = COLOR_KEYS.map(
@@ -199,7 +206,7 @@ function syncControls(options) {
   }
   $('#scale-out').textContent = `${Math.round(options.fontScale * 100)}%`
   $('#count-out').textContent = options.langsCount
-  for (const el of $$('[data-only]')) el.hidden = el.dataset.only !== state.inputs.card
+  for (const el of $$('[data-only]')) el.hidden = !el.dataset.only.split(' ').includes(state.inputs.card)
   for (const b of $$('[data-card]')) b.classList.toggle('on', b.dataset.card === state.inputs.card)
   for (const box of $$('[data-effect]')) box.checked = options.effects.includes(box.dataset.effect)
   const palette = currentOptions().palette
@@ -338,7 +345,7 @@ function applyLanguage() {
 
 // ---------- landing: "Use this style" ----------
 // Texts the visitor already typed stay; every look input goes back to its default, then the preset applies.
-const KEEP_ON_PRESET = ['card', 'name', 'title', 'subtitle', 'title_stats', 'title_langs', 'labels', 'langs_count', 'exclude_langs', 'number_format', 'layout']
+const KEEP_ON_PRESET = ['card', 'name', 'title', 'subtitle', 'title_stats', 'title_langs', 'labels', 'langs_count', 'exclude_langs', 'number_format', 'layout', 'streak_style', 'streak_labels', 'date_locale']
 const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 function applyPreset(preset, name) {
