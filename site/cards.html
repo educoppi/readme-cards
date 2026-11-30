@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card studio · Readme Editor for GitHub Profile</title>
+  <meta name="description" content="Already have a README? Design one animated GitHub stats card, contribution streak card or profile banner and paste a single workflow. Free and open source.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+
+  <section id="editor-head" class="editor-head">
+    <p class="kicker">Card studio</p>
+    <h2>One card, one workflow</h2>
+    <p>Already have a README? Design a single card here and paste its workflow. Want the whole README instead? Open the <a href="editor.html">Readme Editor</a>.</p>
+  </section>
+
+  <main id="editor" class="editor">
+    <section class="preview-pane">
+      <div class="tabs" role="tablist" aria-label="Card">
+        <button type="button" role="tab" data-card="stats" class="on" data-i18n="tab.stats">Stats card</button>
+        <button type="button" role="tab" data-card="header" data-i18n="tab.header">Profile header</button>
+        <button type="button" role="tab" data-card="streak" data-i18n="tab.streak">Streak card</button>
+      </div>
+      <div class="preview-bar">
+        <div class="seg" role="group" aria-label="Preview background">
+          <button type="button" data-bg="dark" class="on" data-i18n="preview.dark">Dark page</button>
+          <button type="button" data-bg="light" data-i18n="preview.light">Light page</button>
+        </div>
+        <button type="button" id="download" class="ghost" data-only="header" data-i18n="preview.download" hidden>Download SVG</button>
+        <form id="user-form" class="user" data-only="stats">
+          <input id="user" type="text" autocomplete="off" spellcheck="false" placeholder="github-username" aria-label="GitHub username">
+          <button type="submit" data-i18n="preview.load">Try with my data</button>
+        </form>
+      </div>
+      <div id="stage" class="stage dark"><img id="card" alt="Card preview"></div>
+      <p id="status" class="status" data-i18n="preview.demo">Showing sample numbers.</p>
+
+      <div class="code">
+        <div class="code-head">
+          <h2><span class="step">1</span> <span data-i18n="code.workflow">Workflow</span> <code id="workflow-file">.github/workflows/stats.yml</code></h2>
+          <button type="button" class="copy" data-copy="yaml" data-i18n="code.copy">Copy</button>
+        </div>
+        <pre><code id="yaml"></code></pre>
+        <div class="code-head">
+          <h2><span class="step">2</span> <span data-i18n="code.readme">In your</span> <code>README.md</code></h2>
+          <button type="button" class="copy" data-copy="snippet" data-i18n="code.copy">Copy</button>
+        </div>
+        <pre><code id="snippet"></code></pre>
+        <p class="hint" id="both-hint"></p>
+        <p class="hint" data-i18n="code.hint">Then follow the step-by-step guide below.</p>
+      </div>
+    </section>
+
+    <aside class="controls" id="controls">
+      <fieldset>
+        <legend data-i18n="c.look">Look</legend>
+        <label><span data-i18n="c.theme">Theme</span><select data-input="theme"></select></label>
+        <label><span data-i18n="c.themeLight">Light mode theme</span><select data-input="theme_light"></select></label>
+        <label data-only="stats"><span data-i18n="c.layout">Layout</span><select data-input="layout"></select></label>
+        <label data-only="header"><span data-i18n="c.align">Alignment</span><select data-input="align"></select></label>
+        <label data-only="streak"><span data-i18n="c.streakStyle">Style</span><select data-input="streak_style"></select></label>
+        <label><span data-i18n="c.pattern">Texture</span><select data-input="pattern"></select></label>
+        <div class="toggles">
+          <label class="check"><input type="checkbox" data-input="glow"> <span data-i18n="c.glow">Glows</span></label>
+          <label class="check"><input type="checkbox" data-input="animations"> <span data-i18n="c.animations">Animations</span></label>
+          <label class="check"><input type="checkbox" data-input="hide_border" data-invert> <span data-i18n="c.border">Border</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="c.ambience">Ambience</legend>
+        <label><span data-i18n="c.scene">Scene</span><select data-input="scene"></select></label>
+        <div><span class="mini" data-i18n="c.effects">Effects (combine as you like)</span><div class="chips" id="effects"></div></div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="c.text">Text</legend>
+        <label><span data-i18n="c.font">Font</span><select data-input="font"></select></label>
+        <label><span><span data-i18n="c.size">Text size</span> <output id="scale-out"></output></span>
+          <input type="range" min="0.4" max="1.6" step="0.02" data-input="font_scale">
+        </label>
+        <label data-only="header"><span data-i18n="c.name">Name</span><input type="text" data-input="name" data-i18n-placeholder="c.namePh"></label>
+        <label data-only="header"><span data-i18n="c.title">Title</span><input type="text" data-input="title" placeholder="Software Developer"></label>
+        <label data-only="header"><span data-i18n="c.subtitle">Subtitle</span><input type="text" data-input="subtitle" placeholder="Backend · Java · Spring Boot"></label>
+        <label class="check" data-only="header"><input type="checkbox" data-input="uppercase"> <span data-i18n="c.uppercase">Capital letters</span></label>
+        <label data-only="stats"><span data-i18n="c.titleStats">Stats title</span><input type="text" data-input="title_stats"></label>
+        <label data-only="stats"><span data-i18n="c.titleLangs">Languages title</span><input type="text" data-input="title_langs"></label>
+        <label data-only="stats"><span data-i18n="c.labels">Stat names (stars, repos, followers, following)</span><input type="text" data-input="labels"></label>
+        <label data-only="streak"><span data-i18n="c.streakLabels">Texts (total, current, longest, "present")</span><input type="text" data-input="streak_labels"></label>
+        <label data-only="streak"><span data-i18n="c.dateLocale">Date language</span><input type="text" data-input="date_locale" placeholder="en-US"></label>
+        <label data-only="stats streak"><span data-i18n="c.numbers">Numbers</span><select data-input="number_format"></select></label>
+        <button type="button" id="translate" class="link" data-only="stats streak" data-i18n="c.translate">Use Portuguese titles</button>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="c.colors">Colors</legend>
+        <p class="hint" data-i18n="c.colorsHint">Start from the theme; change only what you want.</p>
+        <div class="colors" id="colors"></div>
+      </fieldset>
+
+      <fieldset data-only="stats">
+        <legend data-i18n="c.langs">Languages</legend>
+        <label><span><span data-i18n="c.langsCount">How many</span> <output id="count-out"></output></span>
+          <input type="range" min="1" max="8" step="1" data-input="langs_count">
+        </label>
+        <label><span data-i18n="c.exclude">Ignore (comma-separated)</span><input type="text" data-input="exclude_langs" placeholder="HTML,CSS"></label>
+      </fieldset>
+
+      <button type="button" id="reset" class="reset" data-i18n="c.reset">Reset everything</button>
+    </aside>
+  </main>
+
+  <section id="guide" class="guide">
+    <h2 data-i18n="g.title">How to use, step by step</h2>
+    <ol class="steps">
+      <li>
+        <h3 data-i18n="g.s1t">Open your profile repository</h3>
+        <p data-i18n-html="g.s1">It's the <b>public</b> repository with the same name as your username, e.g. <code>octocat/octocat</code>. Don't have one? Create it on <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> and tick <i>Add a README file</i>.</p>
+      </li>
+      <li>
+        <h3 data-i18n="g.s2t">Create the workflow file</h3>
+        <p data-i18n-html="g.s2">In the repository, click <i>Add file → Create new file</i>, type the <b>full</b> name shown above the <b>Workflow</b> code, dot and slashes included: <code>.github/workflows/stats.yml</code> (GitHub creates the folders as you type each <code>/</code>). Paste the code and commit.</p>
+      </li>
+      <li>
+        <h3 data-i18n="g.s3t">Run it once</h3>
+        <p data-i18n-html="g.s3">Open the <i>Actions</i> tab, choose <i>Update stats card</i> (or <i>Update profile header</i>) in the list on the left and click the <i>Run workflow</i> button on the right. In under a minute it creates the SVG in <code>assets/</code>. The header workflow already runs by itself when you commit it.</p>
+      </li>
+      <li>
+        <h3 data-i18n="g.s4t">Show it in your README</h3>
+        <p data-i18n-html="g.s4">Edit <code>README.md</code> and paste the <b>README</b> snippet where you want the card. Done: it updates itself every day.</p>
+      </li>
+    </ol>
+
+    <div class="faq">
+      <details>
+        <summary data-i18n="f.q6">The Actions tab shows "Get started with GitHub Actions" and there is no Run workflow button</summary>
+        <p data-i18n-html="f.a6">GitHub didn't find your workflow. It only reads files inside the <code>.github/workflows/</code> folder, so check the path in the <i>Code</i> tab: a file at <code>workflows/stats.yml</code> or <code>github/workflows/stats.yml</code> (without the dot) is ignored. Open the file, click the pencil, fix the name to <code>.github/workflows/stats.yml</code> and commit. Also check that it is on the default branch (usually <code>main</code>).</p>
+      </details>
+      <details>
+        <summary data-i18n="f.q1">The action failed with "Permission denied" when pushing</summary>
+        <p data-i18n-html="f.a1">Go to <i>Settings → Actions → General → Workflow permissions</i>, choose <i>Read and write permissions</i> and run it again. The workflow already asks for <code>contents: write</code>, but some accounts and organizations restrict it.</p>
+      </details>
+      <details>
+        <summary data-i18n="f.q2">Can it count my private repositories?</summary>
+        <p data-i18n-html="f.a2">Yes. Create a fine-grained token with <i>Metadata: Read-only</i> on all repositories, save it as the secret <code>STATS_TOKEN</code> and add <code>include_private: 'true'</code> and <code>token: ${{ secrets.STATS_TOKEN }}</code>. Private names and code never show on the card. Details in the <a href="https://github.com/educoppi/readme-cards#include-private-repositories" target="_blank" rel="noopener">README</a>.</p>
+      </details>
+      <details>
+        <summary data-i18n="f.q3">Why are the numbers in "Try with my data" a little different?</summary>
+        <p data-i18n="f.a3">The preview uses only two anonymous API calls, so it estimates languages from each repository's main language. The action counts every byte of every language, so the real card is more precise.</p>
+      </details>
+      <details>
+        <summary data-i18n="f.q4">How does "Light mode theme" work?</summary>
+        <p data-i18n="f.a4">The card carries both themes and shows the one that matches the viewer's color scheme. Use "Light page" above the preview to see both.</p>
+      </details>
+      <details>
+        <summary data-i18n="f.q5">Can I use my own font?</summary>
+        <p data-i18n-html="f.a5">Yes: commit a <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> or <code>.woff2</code> file to your repository and add <code>font_path: path/to/font.woff2</code>. Check that its license allows embedding, and adjust <code>font_scale</code> if the text runs too wide.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- @footer -->
+</body>
+</html>

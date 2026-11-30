@@ -3,34 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>readme-cards · Animated stats card and header for your GitHub profile README</title>
-  <meta name="description" content="Design an animated GitHub stats card and profile header for your README, then copy the workflow. Free, open source, runs in your own repository.">
+  <title>Readme Editor for GitHub Profile · Build a stunning profile README visually</title>
+  <meta name="description" content="Free visual editor for your GitHub profile README: animated banners, section titles in any font, dividers, stats and streak cards, templates and a live preview. Download everything or publish straight to GitHub.">
+  <meta property="og:title" content="Readme Editor for GitHub Profile">
+  <meta property="og:description" content="Build a stunning GitHub profile README visually, with a live preview. Free and open source.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script type="module" src="home.js"></script>
 </head>
 <body>
   <section id="landing" class="landing">
     <div class="land-bg" aria-hidden="true"><span class="blob a"></span><span class="blob b"></span><span class="land-grid"></span></div>
-
-    <header class="top">
-      <a class="brand" href="#landing">readme<span>-cards</span></a>
-      <nav>
-        <a href="#editor-head" data-i18n="nav.editor">Editor</a>
-        <a href="#guide" data-i18n="nav.guide">How to use</a>
-        <a href="https://github.com/educoppi/readme-cards" target="_blank" rel="noopener">GitHub</a>
-        <button id="lang" class="lang" type="button" aria-label="Language">PT</button>
-      </nav>
-    </header>
-
+    <!-- @header -->
     <div class="land-inner">
       <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span id="eyebrow-text"></span></p>
-      <h1 class="land-title" data-i18n-html="land.title">Make your GitHub profile <em>unforgettable</em></h1>
-      <p class="land-text" data-i18n="land.text">Animated stats cards and profile headers that live in your own repository.</p>
+      <h1 class="land-title">The README editor for your <em>GitHub profile</em></h1>
+      <p class="land-text">Banners, titles in any font, dividers, stats and streak cards, with a live preview. Download every file or publish straight to GitHub. Free, no sign-up.</p>
 
       <div class="showcase" role="region" aria-roledescription="carousel" aria-label="Styles" tabindex="-1">
         <div class="carousel"><div class="track" id="track"></div></div>
-
         <div class="slide-info">
           <div class="info-text">
             <h2 id="preset-name"></h2>
@@ -38,11 +33,10 @@
             <div class="tags" id="preset-tags"></div>
           </div>
           <div class="info-actions">
-            <button type="button" id="use-preset" class="btn-primary"><span data-i18n="land.use">Use this style</span> <span aria-hidden="true">→</span></button>
-            <a href="#editor-head" class="btn-ghost" data-i18n="land.scratch">Start from scratch</a>
+            <button type="button" id="use-preset" class="btn-primary"><span>Use this style</span> <span aria-hidden="true">→</span></button>
+            <a href="templates.html" class="btn-ghost">Browse templates</a>
           </div>
         </div>
-
         <div class="controls-row">
           <button type="button" class="arrow" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <div class="dots" id="dots"></div>
@@ -50,164 +44,118 @@
         </div>
       </div>
     </div>
-
-    <a class="scroll-cue" href="#editor-head"><span data-i18n="land.scroll">Customize every detail in the editor</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+    <a class="scroll-cue" href="#features"><span>See everything it does</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
   </section>
 
-  <section id="editor-head" class="editor-head">
-    <h2 data-i18n="ed.title">Editor</h2>
-    <p data-i18n="ed.text">Fine-tune colors, fonts, scenes and texts. The preview is exactly the card you will get.</p>
-  </section>
-
-  <main id="editor" class="editor">
-    <section class="preview-pane">
-      <div class="tabs" role="tablist" aria-label="Card">
-        <button type="button" role="tab" data-card="stats" class="on" data-i18n="tab.stats">Stats card</button>
-        <button type="button" role="tab" data-card="header" data-i18n="tab.header">Profile header</button>
-        <button type="button" role="tab" data-card="streak" data-i18n="tab.streak">Streak card</button>
+  <section id="features" class="section">
+    <div class="wrap">
+      <p class="kicker">Everything in one place</p>
+      <h2>Your whole README, <span class="grad">not just a card</span></h2>
+      <p class="lead">Other generators give you one image to paste. Readme Editor builds the entire README and every file it needs, and shows you exactly what goes into your repository.</p>
+      <div class="cards-grid">
+        <div class="feature"><div class="ico">🧱</div><h3>Blocks you can drag</h3><p>Banner, section titles, dividers, text, typing text, images, stats, streak, tech stack and social badges. Reorder, duplicate, undo.</p></div>
+        <div class="feature"><div class="ico">🔠</div><h3>Any font, for real</h3><p>GitHub can't change fonts, so titles become SVGs with the font inside. Seven title styles, from clean underline to medieval ornate.</p></div>
+        <div class="feature"><div class="ico">👀</div><h3>Live, GitHub-accurate preview</h3><p>See it in dark and light mode, on desktop and mobile, or ask GitHub itself for an exact render.</p></div>
+        <div class="feature"><div class="ico">🗂️</div><h3>See every file</h3><p>The files panel lists what lands in your repository as you edit: README, SVGs, images and the workflow.</p></div>
+        <div class="feature"><div class="ico">🚀</div><h3>Download or publish</h3><p>Get a .zip with a setup guide, or sign in with GitHub and publish everything in a single commit.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Stats that never break</h3><p>Stats and streak are generated by a workflow in your own repository, once a day. No public server, no rate limits.</p></div>
+        <div class="feature"><div class="ico">🌗</div><h3>Light and dark mode</h3><p>Every image gets a light copy, switched with &lt;picture&gt; exactly when GitHub's theme changes.</p></div>
+        <div class="feature"><div class="ico">♻️</div><h3>Edit it again later</h3><p>Your design is saved in the repository. Import your username and continue where you left off, or import any README.</p></div>
       </div>
-      <div class="preview-bar">
-        <div class="seg" role="group" aria-label="Preview background">
-          <button type="button" data-bg="dark" class="on" data-i18n="preview.dark">Dark page</button>
-          <button type="button" data-bg="light" data-i18n="preview.light">Light page</button>
-        </div>
-        <button type="button" id="download" class="ghost" data-only="header" data-i18n="preview.download" hidden>Download SVG</button>
-        <form id="user-form" class="user" data-only="stats">
-          <input id="user" type="text" autocomplete="off" spellcheck="false" placeholder="github-username" aria-label="GitHub username">
-          <button type="submit" data-i18n="preview.load">Try with my data</button>
-        </form>
-      </div>
-      <div id="stage" class="stage dark"><img id="card" alt="Card preview"></div>
-      <p id="status" class="status" data-i18n="preview.demo">Showing sample numbers.</p>
-
-      <div class="code">
-        <div class="code-head">
-          <h2><span class="step">1</span> <span data-i18n="code.workflow">Workflow</span> <code id="workflow-file">.github/workflows/stats.yml</code></h2>
-          <button type="button" class="copy" data-copy="yaml" data-i18n="code.copy">Copy</button>
-        </div>
-        <pre><code id="yaml"></code></pre>
-        <div class="code-head">
-          <h2><span class="step">2</span> <span data-i18n="code.readme">In your</span> <code>README.md</code></h2>
-          <button type="button" class="copy" data-copy="snippet" data-i18n="code.copy">Copy</button>
-        </div>
-        <pre><code id="snippet"></code></pre>
-        <p class="hint" id="both-hint"></p>
-        <p class="hint" data-i18n="code.hint">Then follow the step-by-step guide below.</p>
-      </div>
-    </section>
-
-    <aside class="controls" id="controls">
-      <fieldset>
-        <legend data-i18n="c.look">Look</legend>
-        <label><span data-i18n="c.theme">Theme</span><select data-input="theme"></select></label>
-        <label><span data-i18n="c.themeLight">Light mode theme</span><select data-input="theme_light"></select></label>
-        <label data-only="stats"><span data-i18n="c.layout">Layout</span><select data-input="layout"></select></label>
-        <label data-only="header"><span data-i18n="c.align">Alignment</span><select data-input="align"></select></label>
-        <label data-only="streak"><span data-i18n="c.streakStyle">Style</span><select data-input="streak_style"></select></label>
-        <label><span data-i18n="c.pattern">Texture</span><select data-input="pattern"></select></label>
-        <div class="toggles">
-          <label class="check"><input type="checkbox" data-input="glow"> <span data-i18n="c.glow">Glows</span></label>
-          <label class="check"><input type="checkbox" data-input="animations"> <span data-i18n="c.animations">Animations</span></label>
-          <label class="check"><input type="checkbox" data-input="hide_border" data-invert> <span data-i18n="c.border">Border</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend data-i18n="c.ambience">Ambience</legend>
-        <label><span data-i18n="c.scene">Scene</span><select data-input="scene"></select></label>
-        <div><span class="mini" data-i18n="c.effects">Effects (combine as you like)</span><div class="chips" id="effects"></div></div>
-      </fieldset>
-
-      <fieldset>
-        <legend data-i18n="c.text">Text</legend>
-        <label><span data-i18n="c.font">Font</span><select data-input="font"></select></label>
-        <label><span><span data-i18n="c.size">Text size</span> <output id="scale-out"></output></span>
-          <input type="range" min="0.4" max="1.6" step="0.02" data-input="font_scale">
-        </label>
-        <label data-only="header"><span data-i18n="c.name">Name</span><input type="text" data-input="name" data-i18n-placeholder="c.namePh"></label>
-        <label data-only="header"><span data-i18n="c.title">Title</span><input type="text" data-input="title" placeholder="Software Developer"></label>
-        <label data-only="header"><span data-i18n="c.subtitle">Subtitle</span><input type="text" data-input="subtitle" placeholder="Backend · Java · Spring Boot"></label>
-        <label class="check" data-only="header"><input type="checkbox" data-input="uppercase"> <span data-i18n="c.uppercase">Capital letters</span></label>
-        <label data-only="stats"><span data-i18n="c.titleStats">Stats title</span><input type="text" data-input="title_stats"></label>
-        <label data-only="stats"><span data-i18n="c.titleLangs">Languages title</span><input type="text" data-input="title_langs"></label>
-        <label data-only="stats"><span data-i18n="c.labels">Stat names (stars, repos, followers, following)</span><input type="text" data-input="labels"></label>
-        <label data-only="streak"><span data-i18n="c.streakLabels">Texts (total, current, longest, "present")</span><input type="text" data-input="streak_labels"></label>
-        <label data-only="streak"><span data-i18n="c.dateLocale">Date language</span><input type="text" data-input="date_locale" placeholder="en-US"></label>
-        <label data-only="stats streak"><span data-i18n="c.numbers">Numbers</span><select data-input="number_format"></select></label>
-        <button type="button" id="translate" class="link" data-only="stats streak" data-i18n="c.translate">Use Portuguese titles</button>
-      </fieldset>
-
-      <fieldset>
-        <legend data-i18n="c.colors">Colors</legend>
-        <p class="hint" data-i18n="c.colorsHint">Start from the theme; change only what you want.</p>
-        <div class="colors" id="colors"></div>
-      </fieldset>
-
-      <fieldset data-only="stats">
-        <legend data-i18n="c.langs">Languages</legend>
-        <label><span><span data-i18n="c.langsCount">How many</span> <output id="count-out"></output></span>
-          <input type="range" min="1" max="8" step="1" data-input="langs_count">
-        </label>
-        <label><span data-i18n="c.exclude">Ignore (comma-separated)</span><input type="text" data-input="exclude_langs" placeholder="HTML,CSS"></label>
-      </fieldset>
-
-      <button type="button" id="reset" class="reset" data-i18n="c.reset">Reset everything</button>
-    </aside>
-  </main>
-
-  <section id="guide" class="guide">
-    <h2 data-i18n="g.title">How to use, step by step</h2>
-    <ol class="steps">
-      <li>
-        <h3 data-i18n="g.s1t">Open your profile repository</h3>
-        <p data-i18n-html="g.s1">It's the <b>public</b> repository with the same name as your username, e.g. <code>octocat/octocat</code>. Don't have one? Create it on <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> and tick <i>Add a README file</i>.</p>
-      </li>
-      <li>
-        <h3 data-i18n="g.s2t">Create the workflow file</h3>
-        <p data-i18n-html="g.s2">In the repository, click <i>Add file → Create new file</i>, type the <b>full</b> name shown above the <b>Workflow</b> code, dot and slashes included: <code>.github/workflows/stats.yml</code> (GitHub creates the folders as you type each <code>/</code>). Paste the code and commit.</p>
-      </li>
-      <li>
-        <h3 data-i18n="g.s3t">Run it once</h3>
-        <p data-i18n-html="g.s3">Open the <i>Actions</i> tab, choose <i>Update stats card</i> (or <i>Update profile header</i>) in the list on the left and click the <i>Run workflow</i> button on the right. In under a minute it creates the SVG in <code>assets/</code>. The header workflow already runs by itself when you commit it.</p>
-      </li>
-      <li>
-        <h3 data-i18n="g.s4t">Show it in your README</h3>
-        <p data-i18n-html="g.s4">Edit <code>README.md</code> and paste the <b>README</b> snippet where you want the card. Done: it updates itself every day.</p>
-      </li>
-    </ol>
-
-    <div class="faq">
-      <details>
-        <summary data-i18n="f.q6">The Actions tab shows "Get started with GitHub Actions" and there is no Run workflow button</summary>
-        <p data-i18n-html="f.a6">GitHub didn't find your workflow. It only reads files inside the <code>.github/workflows/</code> folder, so check the path in the <i>Code</i> tab: a file at <code>workflows/stats.yml</code> or <code>github/workflows/stats.yml</code> (without the dot) is ignored. Open the file, click the pencil, fix the name to <code>.github/workflows/stats.yml</code> and commit. Also check that it is on the default branch (usually <code>main</code>).</p>
-      </details>
-      <details>
-        <summary data-i18n="f.q1">The action failed with "Permission denied" when pushing</summary>
-        <p data-i18n-html="f.a1">Go to <i>Settings → Actions → General → Workflow permissions</i>, choose <i>Read and write permissions</i> and run it again. The workflow already asks for <code>contents: write</code>, but some accounts and organizations restrict it.</p>
-      </details>
-      <details>
-        <summary data-i18n="f.q2">Can it count my private repositories?</summary>
-        <p data-i18n-html="f.a2">Yes. Create a fine-grained token with <i>Metadata: Read-only</i> on all repositories, save it as the secret <code>STATS_TOKEN</code> and add <code>include_private: 'true'</code> and <code>token: ${{ secrets.STATS_TOKEN }}</code>. Private names and code never show on the card. Details in the <a href="https://github.com/educoppi/readme-cards#include-private-repositories" target="_blank" rel="noopener">README</a>.</p>
-      </details>
-      <details>
-        <summary data-i18n="f.q3">Why are the numbers in "Try with my data" a little different?</summary>
-        <p data-i18n="f.a3">The preview uses only two anonymous API calls, so it estimates languages from each repository's main language. The action counts every byte of every language, so the real card is more precise.</p>
-      </details>
-      <details>
-        <summary data-i18n="f.q4">How does "Light mode theme" work?</summary>
-        <p data-i18n="f.a4">The card carries both themes and shows the one that matches the viewer's color scheme. Use "Light page" above the preview to see both.</p>
-      </details>
-      <details>
-        <summary data-i18n="f.q5">Can I use my own font?</summary>
-        <p data-i18n-html="f.a5">Yes: commit a <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> or <code>.woff2</code> file to your repository and add <code>font_path: path/to/font.woff2</code>. Check that its license allows embedding, and adjust <code>font_scale</code> if the text runs too wide.</p>
-      </details>
     </div>
   </section>
 
-  <footer class="foot">
-    <p data-i18n-html="foot.text">Open source under the MIT license. Fonts under the SIL Open Font License. Not affiliated with GitHub.</p>
-  </footer>
+  <div class="ad-slot" data-slot="home"></div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2>Three steps, five minutes</h2>
+      <ol class="steps-row">
+        <li><h3>Pick a template</h3><p>Start from a ready-made README (portfolio, gamer, medieval, data scientist, seasonal…) or from scratch.</p></li>
+        <li><h3>Make it yours</h3><p>Change texts, fonts, colors, scenes and effects. The preview updates as you type.</p></li>
+        <li><h3>Ship it</h3><p>Publish to <code>username/username</code> with one click, or download the .zip and upload it.</p></li>
+      </ol>
+      <p style="margin-top:28px"><a class="btn-primary" href="editor.html">Open the editor</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">Templates</p>
+      <h2>Start from something beautiful</h2>
+      <div class="tpl-grid" id="home-templates"></div>
+      <p style="margin-top:22px"><a class="btn-ghost" href="templates.html">See all templates →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h3>How good is your GitHub profile?</h3>
+          <p>Get a score from 0 to 100 and a checklist of quick fixes: missing bio, broken images, no alt text, cards that hit rate limits…</p>
+        </div>
+        <form class="rate-form" id="rate-form">
+          <input type="text" id="rate-user" placeholder="github-username" aria-label="GitHub username" spellcheck="false" autocomplete="off">
+          <button type="submit" class="btn-primary">Rate my profile</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="wrap pro-grid">
+      <div>
+        <p class="kicker">Pro</p>
+        <h2>Stand out with <span class="grad">Pro themes</span></h2>
+        <p class="lead">Premium themes and complete templates such as Royal Gold, Dragonfire, Astral and Cyber Noir. One payment, yours forever, and it keeps the free editor free for everyone.</p>
+        <p style="margin-top:20px"><a class="btn-primary" href="templates.html#pro">See the Pro pack</a></p>
+      </div>
+      <div class="pro-previews" id="pro-previews"></div>
+    </div>
+  </section>
+
+  <section class="section" data-cfg-show="customOrderUrl" hidden>
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h3>Want it done for you?</h3>
+          <p>Get a custom README designed around your story, your projects and your style.</p>
+        </div>
+        <a class="btn-primary" data-cfg-link="customOrderUrl" href="#" target="_blank" rel="noopener">Order a custom README</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two-col">
+      <div>
+        <p class="kicker">Card studio</p>
+        <h2>Already have a README?</h2>
+        <p class="lead">Use the <a href="cards.html">Card studio</a> to make just a stats card, a streak card or a banner, and paste a single workflow.</p>
+      </div>
+      <form class="newsletter big" data-newsletter="home" hidden>
+        <label for="nl-home">New themes and templates, first</label>
+        <p class="muted">A short email when a new pack or feature lands. No spam, unsubscribe any time.</p>
+        <div class="nl-row"><input id="nl-home" type="email" name="email" placeholder="you@example.com" required autocomplete="email"><button type="submit">Subscribe</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap faq">
+      <p class="kicker">FAQ</p>
+      <h2>Questions</h2>
+      <details><summary>Is it free?</summary><p>Yes. The editor, every free template and the cards are free and open source (MIT). The optional Pro pack adds premium themes and templates.</p></details>
+      <details><summary>Do I need to sign up?</summary><p>No. Everything runs in your browser and your work is saved on your device. Signing in with GitHub is only needed if you want to publish in one click.</p></details>
+      <details><summary>Where does my README go?</summary><p>A profile README lives in a public repository named exactly like your username (<code>octocat/octocat</code>). Readme Editor can create it for you, or the .zip includes a guide.</p></details>
+      <details><summary>How do titles use other fonts if GitHub doesn't allow it?</summary><p>They are SVG images with the font embedded inside, plus a light-mode copy. GitHub shows images, so the font comes along.</p></details>
+      <details><summary>Will my stats card break like other services?</summary><p>No. The stats and streak cards are made by a GitHub Actions workflow in your own repository, once a day, with your own quota.</p></details>
+      <details><summary>Can I edit my README later?</summary><p>Yes. A small <code>.readme-editor.json</code> file keeps your design. Choose Import → From GitHub in the editor and type your username.</p></details>
+    </div>
+  </section>
+
+  <!-- @footer -->
 </body>
 </html>

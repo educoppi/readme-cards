@@ -1,6 +1,5 @@
-// Editor: renders the card with the same code the Action uses (src/render.mjs) and writes the workflow for it.
+// Card studio: renders one card with the same code the Action uses (src/render.mjs) and writes the workflow for it.
 import { PT_TITLES, TEXTS } from './i18n.js'
-import { createLanding } from './landing.js'
 
 // The card code lives in the repo's src/ and fonts/. Published (and with scripts/serve.mjs) they sit next to
 // this page; opened from the repo with a generic server (e.g. VS Code Live Server at /site/) they are one level up.
@@ -39,7 +38,7 @@ const state = {
   source: { stats: [128, 42, 256, 64], bytes: DEMO_BYTES, user: null },
   status: ['preview.demo'],
   bg: 'dark',
-  lang: localStorage.getItem('lang') || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en'),
+  lang: 'en', // the site is English-only for now (i18n.js keeps the Portuguese texts for later)
 }
 
 const t = (key, vars = {}) => (TEXTS[state.lang][key] ?? TEXTS.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '')
@@ -292,11 +291,6 @@ function bindControls() {
     e.preventDefault()
     loadUser($('#user').value.trim().replace(/^@/, ''))
   })
-  $('#lang').addEventListener('click', () => {
-    state.lang = state.lang === 'pt' ? 'en' : 'pt'
-    localStorage.setItem('lang', state.lang)
-    applyLanguage()
-  })
 }
 
 // ---------- "try with my data": 2-4 anonymous requests, languages estimated from each repo's main language ----------
@@ -334,49 +328,12 @@ async function loadUser(user) {
 
 function applyLanguage() {
   document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en'
-  $('#lang').textContent = state.lang === 'pt' ? 'EN' : 'PT'
   for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n)
   for (const el of $$('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml)
   for (const el of $$('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder)
   fillSelects()
-  landing.relabel()
   update()
 }
-
-// ---------- landing: "Use this style" ----------
-// Texts the visitor already typed stay; every look input goes back to its default, then the preset applies.
-const KEEP_ON_PRESET = ['card', 'name', 'title', 'subtitle', 'title_stats', 'title_langs', 'labels', 'langs_count', 'exclude_langs', 'number_format', 'layout', 'streak_style', 'streak_labels', 'date_locale']
-const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-
-function applyPreset(preset, name) {
-  const next = { ...DEFAULTS }
-  for (const key of KEEP_ON_PRESET) next[key] = state.inputs[key]
-  state.inputs = Object.assign(next, preset.inputs)
-  update()
-  $('#editor-head').scrollIntoView({ behavior: smooth, block: 'start' })
-  const code = $('.code')
-  code.classList.remove('flash')
-  void code.offsetWidth // restart the highlight animation
-  code.classList.add('flash')
-  toast(t('land.applied', { name }))
-}
-
-let toastTimer = null
-function toast(message) {
-  const el = $('#toast')
-  el.textContent = message
-  el.classList.add('show')
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.remove('show'), 4200)
-}
-
-const landing = createLanding({
-  shared,
-  fontCss: async (key, weight) => fontFace(await fontBase64(key), 'woff2', weight),
-  t,
-  lang: () => state.lang,
-  onUse: applyPreset,
-})
 
 // A shared link (#theme=...) opens straight on the editor with that design.
 const openedWithDesign = Object.keys(readHash()).length > 0

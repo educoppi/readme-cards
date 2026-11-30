@@ -1,0 +1,24 @@
+# Readme Editor Worker (Cloudflare Workers, free tier). Deploy: cd worker && npx wrangler deploy
+# Full walkthrough: docs/SETUP.md
+name = "readme-editor"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The site origins allowed to call this Worker. Add your custom domain when you have one.
+ALLOWED_ORIGINS = "https://educoppi.github.io,http://localhost"
+# Public client id of the GitHub OAuth App (the secret goes in: npx wrangler secret put GITHUB_CLIENT_SECRET)
+GITHUB_CLIENT_ID = ""
+# Optional: only accept license keys of this Lemon Squeezy product
+LEMON_PRODUCT_ID = ""
+
+# Holds the Pro pack under the key "pack". Create it with: npx wrangler kv namespace create PREMIUM
+# then paste the id below and upload: npx wrangler kv key put pack --path ../premium/pack.json --binding PREMIUM --remote
+[[kv_namespaces]]
+binding = "PREMIUM"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Anonymous product events (block added, template used, export...). Free tier includes Analytics Engine.
+[[analytics_engine_datasets]]
+binding = "EVENTS"
+dataset = "readme_editor_events"

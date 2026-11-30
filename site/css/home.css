@@ -1,0 +1,13 @@
+/* Home page extras (the carousel itself is in style.css). */
+.landing .site-top { width: 100%; position: relative; z-index: 2; }
+.landing .site-top nav a { color: #c3c3cf; }
+.rate-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.rate-form input { width: 220px; }
+.pro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+.pro-previews { display: grid; gap: 12px; }
+.pro-previews img { width: 100%; border-radius: 14px; display: block; box-shadow: 0 20px 40px -20px #000; }
+.two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; }
+.newsletter.big { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.newsletter.big label { font-size: 18px; }
+.muted { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+@media (max-width: 860px) { .pro-grid, .two-col { grid-template-columns: 1fr; } }

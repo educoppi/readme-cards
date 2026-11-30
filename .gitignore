@@ -1,3 +1,7 @@
 _site/
 out/
 .claude/settings.local.json
+# Pro pack: private, uploaded to the Worker KV (see docs/SETUP.md)
+premium/pack.json
+worker/.wrangler/
+node_modules/

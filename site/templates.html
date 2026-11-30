@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Profile README Templates · Readme Editor</title>
+  <meta name="description" content="Free GitHub profile README templates you can edit visually: neon portfolio, gamer, medieval, mystic, data scientist, seasonal, project and organization READMEs.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="templates.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+
+  <section class="page-hero">
+    <p class="kicker">Templates</p>
+    <h1>GitHub profile README templates</h1>
+    <p class="lead">Complete READMEs, ready to make yours. Pick one, change the texts and colors in the editor, then download it or publish it to GitHub.</p>
+    <div class="tpl-filters" id="filters" role="toolbar" aria-label="Filter templates">
+      <button type="button" class="on" data-filter="all">All</button>
+      <button type="button" data-filter="profile">Profile</button>
+      <button type="button" data-filter="seasonal">Seasonal</button>
+      <button type="button" data-filter="project">Project</button>
+      <button type="button" data-filter="org">Organization</button>
+      <button type="button" data-filter="pro">✦ Pro</button>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="tpl-grid" id="grid"></div></div>
+
+  <div class="ad-slot" data-slot="templates"></div>
+
+  <section class="section" id="pro">
+    <div class="wrap">
+      <div class="cta-band pro-band">
+        <div>
+          <p class="kicker">Readme Editor Pro</p>
+          <h3>Premium themes and templates</h3>
+          <p>Royal Gold, Dragonfire, Astral, Cyber Noir and every new pack we release. A single payment, yours forever. It also keeps the editor free for everyone.</p>
+        </div>
+        <button type="button" class="btn-primary" id="unlock">Unlock Pro</button>
+      </div>
+      <div class="tpl-grid" id="pro-grid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <form class="newsletter" data-newsletter="templates" hidden>
+        <label for="nl-tpl">Get new templates first</label>
+        <div class="nl-row"><input id="nl-tpl" type="email" name="email" placeholder="you@example.com" required autocomplete="email"><button type="submit">Subscribe</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- @footer -->
+</body>
+</html>

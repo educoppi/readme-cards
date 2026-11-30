@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub stats cards without rate limits · Readme Editor</title>
+  <meta name="description" content="Why public GitHub stats and streak cards break with rate-limit errors, and how to generate yours daily in your own repository with GitHub Actions.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../lib/page.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+  <main class="prose">
+    <p class="meta"><a href="index.html">Guides</a> · 4 min read</p>
+    <h1>GitHub stats cards without rate limits</h1>
+    <p>Stats cards (stars, top languages, contribution streak) are among the most popular README add-ons. If you have used one from a public server, you have probably seen it fail: an error image, a blank space, or numbers that never update.</p>
+
+    <h2>Why public cards break</h2>
+    <p>A public card server fetches your data from the GitHub API every time someone views your profile. GitHub limits how many requests a token can make per hour, and a popular public server shares its tokens between <i>thousands</i> of profiles. When the limit is hit, every profile using it shows an error until the hour resets. The projects themselves recommend that people host their own copy.</p>
+
+    <h2>The fix: generate the card in your own repository</h2>
+    <p>Instead of asking a server on every view, a <b>GitHub Actions workflow</b> in your profile repository can build the card once a day and commit it as an SVG file. Views then load a static file: instant, never rate-limited, and it keeps working even if a third-party service disappears.</p>
+<pre><code>name: Update README cards
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: educoppi/readme-cards@v1
+        with:
+          card: stats
+          output: assets/stats.svg</code></pre>
+    <p>The workflow uses the repository's own <code>GITHUB_TOKEN</code>, so it spends <i>your</i> quota (a single run per day uses a handful of requests).</p>
+
+    <h3>If the workflow fails with "Permission denied"</h3>
+    <p>Open <b>Settings → Actions → General → Workflow permissions</b>, choose <b>Read and write permissions</b> and run the workflow again from the Actions tab.</p>
+
+    <h2>Private repositories</h2>
+    <p>The default token only sees public data. To include private repositories in your language stats, create a fine-grained token with <i>Metadata: Read-only</i>, save it as a secret and pass <code>include_private: 'true'</code>. Names and code of private repositories never appear on the card.</p>
+
+    <h2>Let the editor write it</h2>
+    <p>Add a <b>GitHub stats</b> or <b>Contribution streak</b> block in the <a href="../editor.html">Readme Editor</a> and it writes this workflow for you, with your theme and font, and shows exactly which files go into your repository. Only need a single card for a README you already have? Use the <a href="../cards.html">Card studio</a>.</p>
+    <p><a class="btn-primary" href="../editor.html">Add stats to my README</a></p>
+  </main>
+  <div class="ad-slot" data-slot="guides"></div>
+  <!-- @footer -->
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "_readme": "Format of the Pro pack. Copy to premium/pack.json (ignored by git), fill it, then upload it to the Worker's KV (docs/SETUP.md). Theme keys must be new (they cannot replace a free theme). Templates are Readme Editor projects (the same format as .readme-editor.json).",
+  "themes": {
+    "example-gold": { "name": "Example Gold", "dark": true, "background": "#140f08", "text": "#fff4d6", "muted": "#bfa77a", "accent": "#f2c14e", "glowPrimary": "#f2c14e", "glowSecondary": "#a4161a" }
+  },
+  "templates": {
+    "example-template": {
+      "target": "profile",
+      "style": { "theme": "example-gold", "theme_light": "", "font": "anton", "accent": "", "animations": true, "uppercase": true, "madeWith": true },
+      "blocks": [
+        { "type": "banner", "title": "Example", "subtitle": "Pro template", "scene": "mountains", "effects": "embers", "pattern": "none" },
+        { "type": "divider", "style": "ornament" },
+        { "type": "title", "text": "About", "style": "ornate", "align": "center" },
+        { "type": "text", "markdown": "Hello!", "align": "center" }
+      ]
+    }
+  }
+}
