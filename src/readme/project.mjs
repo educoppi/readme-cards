@@ -10,7 +10,7 @@ export const APP = 'readme-editor'
 export const VERSION = 1
 // The GitHub Action that refreshes the dynamic cards. GitHub redirects renamed repositories, so this keeps working
 // after readme-cards becomes readme-editor; switch it to 'educoppi/readme-editor@v1' once the rename is done.
-export const ACTION_REF = 'educoppi/readme-cards@v1'
+export const ACTION_REF = 'educoppi/readme-editor@v1'
 export const WORKFLOW_PATH = '.github/workflows/readme-editor.yml'
 export const CONFIG_PATH = '.readme-editor.json'
 // Themes every published version of the Action knows. Others (new or premium) are sent as explicit colors.

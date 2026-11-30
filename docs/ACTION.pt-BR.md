@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: educoppi/readme-cards@v1
+      - uses: educoppi/readme-editor@v1
 ```
 
 **2.** Rode uma vez pela aba **Actions**: escolha *Update stats card* na lista à esquerda e clique em *Run workflow* à direita. (Se a aba mostrar *Get started with GitHub Actions*, o arquivo não está em `.github/workflows/`: corrija o nome.) Isso cria o `assets/stats.svg`. Depois adicione no seu `README.md`:
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: educoppi/readme-cards@v1
+      - uses: educoppi/readme-editor@v1
         with:
           card: header
           name: 'Seu Nome'
@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: educoppi/readme-cards@v1
+      - uses: educoppi/readme-editor@v1
         with:
           card: streak
           streak_style: ring # ring, flame, pulse ou calendar
@@ -214,7 +214,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 `effects` (separados por vírgula): `rain` (chuva), `snow` (neve), `stars` (brilhos), `fireflies` (vaga-lumes), `embers` (brasas), `binary` (0 e 1 caindo).
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     scene: city
     effects: 'rain,fireflies'
@@ -231,7 +231,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Tema que acompanha o modo claro e escuro**
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     theme: tokyo-night
     theme_light: snow
@@ -240,11 +240,11 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Dois cards pela metade, lado a lado**
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     layout: stats
     output: assets/stats.svg
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     layout: langs
     output: assets/langs.svg
@@ -257,7 +257,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Card em português**
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     title_stats: 'Estatísticas'
     title_langs: 'Linguagens mais usadas'
@@ -267,7 +267,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Suas cores**
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     accent: '#b191ff'
     glow_secondary: '#00d4aa'
@@ -276,7 +276,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Sua fonte.** Coloque o arquivo da fonte no seu repositório e aponte para ele:
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     font_path: assets/fonts/MinhaFonte.otf
 ```
@@ -286,7 +286,7 @@ Um **cenário** (`scene`) desenha um fundo temático atrás do conteúdo. Os **e
 **Esconder linguagens que distorcem os números**
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     exclude_langs: 'HTML,CSS,Jupyter Notebook'
 ```
@@ -302,7 +302,7 @@ Por padrão só os repositórios públicos entram na conta. O `GITHUB_TOKEN` aut
 3. Passe para a Action:
 
 ```yaml
-- uses: educoppi/readme-cards@v1
+- uses: educoppi/readme-editor@v1
   with:
     include_private: 'true'
     token: ${{ secrets.STATS_TOKEN }}

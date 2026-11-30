@@ -3,7 +3,7 @@
 > Para continuar em outro computador: abra o Claude Code na pasta do projeto e peça
 > **"Leia docs/HANDOFF.md e docs/PROMPT.md e vamos continuar"**.
 
-Última atualização: 29/11/2026 (PR #1 mesclado no `main`).
+Última atualização: 30/11/2026 (Action em `educoppi/readme-editor@v1`, tag `v1.3.0`).
 
 ## O que já existe
 
@@ -38,11 +38,12 @@ completa, com todas as ideias combinadas, está em [`PROMPT.md`](PROMPT.md); o p
 1. **Testar tudo** no navegador (editor, templates, rate, card studio, guias) e trazer os ajustes.
 2. ~~Renomear o repositório para `readme-editor`~~ (feito). Em clones antigos:
    `git remote set-url origin https://github.com/educoppi/readme-editor.git`.
-3. **Mover a tag `v1`** para o commit atual (ela é anterior ao card de streak):
-   `git tag v1.3.0 && git tag -f v1 && git push origin v1.3.0 && git push -f origin v1`.
-4. Depois do rename, trocar `ACTION_REF` (`src/readme/project.mjs`) e `ACTION` (`site/app.js`) para
-   `educoppi/readme-editor@v1`.
-5. Ligar o **GitHub Pages** (Source: GitHub Actions) e conferir o deploy.
+3. ~~Mover a tag `v1`~~ (feito em 30/11/2026: `v1` e `v1.3.0` no commit que troca o `ACTION_REF`, já com o card
+   de streak). Para as próximas versões: `git tag -a v1.4.0 -m "..." && git tag -f v1 && git push origin v1.4.0 &&
+   git push -f origin v1`.
+4. ~~Trocar `ACTION_REF` e `ACTION` para `educoppi/readme-editor@v1`~~ (feito; docs e guias também).
+5. ~~Ligar o GitHub Pages~~ (ligado, Source: GitHub Actions): https://educoppi.github.io/readme-editor/.
+   O endereço antigo `/readme-cards/` dá 404 (o Pages não redireciona).
 6. Configurar o **Worker** e o **OAuth App**, e testar a publicação de verdade (ainda não testada).
 7. Criar o produto no **Lemon Squeezy**, subir o `premium/pack.json` para o KV e testar a licença (não testado).
    O `pack.json` não está no git: **fazer backup privado** e copiá-lo para o computador onde for configurar.

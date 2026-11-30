@@ -28,7 +28,7 @@ const { ALIGNS, appliesTo, DEMO_BYTES, demoStreakData, EFFECTS, fontFace, INPUT_
 const DEFAULTS = { ...INPUT_DEFAULTS, exclude_langs: '' }
 const COLOR_KEYS = ['background', 'text_color', 'muted_color', 'accent', 'glow_primary', 'glow_secondary']
 const PALETTE_KEY = { background: 'background', text_color: 'text', muted_color: 'muted', accent: 'accent', glow_primary: 'glowPrimary', glow_secondary: 'glowSecondary' }
-const ACTION = 'educoppi/readme-cards@v1'
+const ACTION = 'educoppi/readme-editor@v1'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
