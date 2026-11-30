@@ -36,7 +36,8 @@ completa, com todas as ideias combinadas, está em [`PROMPT.md`](PROMPT.md); o p
 ## Pendências
 
 1. **Testar tudo** no navegador (editor, templates, rate, card studio, guias) e trazer os ajustes.
-2. **Renomear o repositório** para `readme-editor` (Settings → General) e atualizar o remote local.
+2. ~~Renomear o repositório para `readme-editor`~~ (feito). Em clones antigos:
+   `git remote set-url origin https://github.com/educoppi/readme-editor.git`.
 3. **Mover a tag `v1`** para o commit atual (ela é anterior ao card de streak):
    `git tag v1.3.0 && git tag -f v1 && git push origin v1.3.0 && git push -f origin v1`.
 4. Depois do rename, trocar `ACTION_REF` (`src/readme/project.mjs`) e `ACTION` (`site/app.js`) para
