@@ -1,11 +1,11 @@
 name: Site
 
-# Publishes the editor (site/) to GitHub Pages.
+# Publishes the Readme Editor site (site/) to GitHub Pages.
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'src/**', 'fonts/**', 'scripts/build-site.mjs', '.github/workflows/pages.yml']
+    paths: ['site/**', 'src/**', 'fonts/**', 'scripts/build-site.mjs', 'scripts/pages.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

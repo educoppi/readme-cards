@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom fonts in a GitHub README (the trick that works) · Readme Editor</title>
+  <meta name="description" content="GitHub strips CSS from READMEs, so you can't change fonts with style tags. Learn the SVG technique with an embedded font, and why Unicode 'fancy text' is a bad idea.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../lib/page.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+  <main class="prose">
+    <p class="meta"><a href="index.html">Guides</a> · 4 min read</p>
+    <h1>Custom fonts in a GitHub README</h1>
+    <p>You can't change the font of a GitHub README with CSS: GitHub removes <code>&lt;style&gt;</code> tags and <code>style</code> attributes for security. Yet many profiles show titles in bold display fonts. Here is how they do it, and the pitfalls to avoid.</p>
+
+    <h2>The trick: text inside an SVG image</h2>
+    <p>Images are allowed, and an SVG image can contain text in any font. The catch: <b>SVGs shown as images can't download anything</b>, including fonts from Google Fonts. The font must travel <i>inside</i> the SVG, encoded in base64:</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" width="320" height="70"&gt;
+  &lt;style&gt;
+    @font-face { font-family: 'Title'; src: url(data:font/woff2;base64,d09GMgABAAAAA…) format('woff2'); }
+    text { font-family: 'Title'; font-size: 44px; fill: #ffffff; }
+  &lt;/style&gt;
+  &lt;text x="2" y="44"&gt;EXPERIENCE&lt;/text&gt;
+  &lt;rect x="2" y="58" width="250" height="4" rx="2" fill="#e83151"/&gt;
+&lt;/svg&gt;</code></pre>
+    <p>Commit the SVG to your repository and show it with an <code>&lt;img&gt;</code> tag. Add a light-mode copy too (see <a href="github-readme-dark-and-light-mode.html">dark and light mode</a>), since white text vanishes on GitHub's light theme.</p>
+
+    <h3>Check the font license</h3>
+    <p>Embedding a font is redistribution. Fonts under the <b>SIL Open Font License</b> (most of Google Fonts) allow it. Commercial fonts usually don't.</p>
+
+    <h2>Why not Unicode "fancy text"?</h2>
+    <p>Generators that turn text into 𝓼𝓬𝓻𝓲𝓹𝓽 or 𝗯𝗼𝗹𝗱 use mathematical Unicode symbols, not letters. Screen readers spell them out character by character (or skip them), search engines don't match them, and some devices show empty boxes. Use them sparingly, if at all.</p>
+
+    <h2>Accessibility</h2>
+    <p>An image title is invisible to screen readers unless you describe it. Always set <code>alt="Experience"</code> (or use <code>role="img"</code> and a <code>&lt;title&gt;</code> inside the SVG).</p>
+
+    <h2>Do it in seconds</h2>
+    <p>The <a href="../editor.html">Readme Editor</a>'s <b>Section title</b> block does all of this: seven styles (underline, side bar, boxed, gradient, center lines, terminal and ornate), six OFL fonts embedded and subset, a light-mode copy and the alt text, ready to commit.</p>
+    <p><a class="btn-primary" href="../editor.html">Make a styled title</a></p>
+  </main>
+  <div class="ad-slot" data-slot="guides"></div>
+  <!-- @footer -->
+</body>
+</html>

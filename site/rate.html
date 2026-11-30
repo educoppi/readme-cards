@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rate my GitHub Profile · Free profile README checker · Readme Editor</title>
+  <meta name="description" content="Get a 0-100 score for your GitHub profile and a checklist of quick fixes: bio, README, alt text, broken images, dark mode, rate-limited stats cards and more.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/rate.css">
+  <script type="module" src="rate.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+
+  <section class="page-hero rate-hero">
+    <p class="kicker">Free tool</p>
+    <h1>Rate my <span class="grad">GitHub profile</span></h1>
+    <p class="lead">A score from 0 to 100 and a checklist of quick wins. It reads only public data, right from your browser.</p>
+    <form id="form" class="rate-form">
+      <input id="user" type="text" placeholder="github-username" aria-label="GitHub username" spellcheck="false" autocomplete="off" required>
+      <button type="submit" class="btn-primary">Rate it</button>
+    </form>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="wrap" id="result" hidden>
+    <div class="score-card">
+      <div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="bar" id="ring-bar"/></svg><div class="ring-text"><b id="score"></b><span id="grade"></span></div></div>
+      <div class="score-info">
+        <div class="who"><img id="avatar" alt=""><div><h2 id="name"></h2><a id="profile-link" target="_blank" rel="noopener"></a></div></div>
+        <p id="verdict"></p>
+        <div class="row-actions">
+          <a class="btn-primary" id="fix">Fix it in the editor →</a>
+          <button type="button" class="btn" id="share-x">Share on X</button>
+          <button type="button" class="btn" id="share-li">Share on LinkedIn</button>
+          <button type="button" class="btn" id="copy">Copy link</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-grid">
+      <div>
+        <h3>Checklist</h3>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div>
+        <h3>Your README today</h3>
+        <div class="readme-box"><article class="gh-md" id="readme"></article></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-slot" data-slot="rate"></div>
+
+  <section class="section">
+    <div class="wrap faq">
+      <h2>How the score works</h2>
+      <p class="lead">Thirteen checks, weighted by how much they matter to someone visiting your profile: having a README at all counts the most, then a readable length, working images, a bio and a way to contact you. Nothing is stored: the checks run in your browser with GitHub's public API.</p>
+      <details><summary>Why does a public stats card lower my score?</summary><p>Public stats servers share GitHub's rate limits between thousands of users, so they often show errors or blank images. Generating the card in your own repository (what Readme Editor does with a daily workflow) avoids that.</p></details>
+      <details><summary>What counts as "looks good in light and dark mode"?</summary><p>Using <code>&lt;picture&gt;</code> with a light and a dark image (or GitHub's <code>#gh-dark-mode-only</code> trick), so your images suit both themes.</p></details>
+      <details><summary>Can I rate an organization?</summary><p>This version focuses on personal profiles. Organizations work too, but some checks (like the profile README) look for <code>username/username</code>.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <form class="newsletter" data-newsletter="rate" hidden>
+      <label for="nl-rate">Tips to level up your profile, once in a while</label>
+      <div class="nl-row"><input id="nl-rate" type="email" name="email" placeholder="you@example.com" required autocomplete="email"><button type="submit">Subscribe</button></div>
+    </form>
+  </section>
+
+  <!-- @footer -->
+</body>
+</html>

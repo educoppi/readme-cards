@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to make a GitHub profile README (step by step) · Readme Editor</title>
+  <meta name="description" content="Create the special username/username repository, decide what to write, and make your GitHub profile README look great, with examples and a free visual editor.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../lib/page.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+  <main class="prose">
+    <p class="meta"><a href="index.html">Guides</a> · 5 min read</p>
+    <h1>How to make a GitHub profile README</h1>
+    <p>Your GitHub profile is often the first thing a recruiter, a maintainer or a future teammate sees. A profile README is a block of text and images that shows at the top of it, above your pinned repositories. It takes minutes to set up and it changes how your profile feels.</p>
+
+    <h2>1. Create the special repository</h2>
+    <p>GitHub shows the README of one specific repository on your profile: the <b>public</b> repository named <b>exactly like your username</b>. If your username is <code>octocat</code>, the repository is <code>octocat/octocat</code>.</p>
+    <ol>
+      <li>Open <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>.</li>
+      <li>Type your username as the repository name. GitHub shows a message saying it is a special repository.</li>
+      <li>Choose <b>Public</b> and tick <b>Add a README file</b>.</li>
+      <li>Click <b>Create repository</b>. Your profile now shows that README.</li>
+    </ol>
+    <p class="callout">Using the <a href="../editor.html">Readme Editor</a>? <b>Publish to GitHub</b> creates this repository for you and commits everything at once.</p>
+
+    <h2>2. Decide what to say</h2>
+    <p>The best profile READMEs answer three questions quickly: <i>who are you</i>, <i>what do you work with</i> and <i>how can people reach you</i>. A simple structure that works:</p>
+    <ul>
+      <li><b>A banner or a one-line introduction</b>: your name and what you do.</li>
+      <li><b>About me</b>: two to four bullet points (current project, what you're learning, fun fact).</li>
+      <li><b>Tech stack</b>: icons are faster to scan than a list of words.</li>
+      <li><b>Stats</b> (optional): stars, top languages, contribution streak.</li>
+      <li><b>Contact</b>: LinkedIn, email, website or social badges.</li>
+    </ul>
+    <p>Keep it short. Visitors decide in seconds; a long wall of text gets skipped.</p>
+
+    <h2>3. Write it in Markdown</h2>
+    <p>The README is a Markdown file. The basics cover almost everything:</p>
+<pre><code>## Hi there 👋
+
+I'm a **backend developer** who loves clean APIs.
+
+- 🔭 Working on an open source CLI
+- 🌱 Learning Rust
+- 📫 Reach me at you@example.com</code></pre>
+    <p>GitHub also accepts some HTML, which is how people center images: <code>&lt;p align="center"&gt;&lt;img src="…"&gt;&lt;/p&gt;</code>. It removes CSS and scripts, though, so colors and fonts can only come from images.</p>
+
+    <h2>4. Make it look great</h2>
+    <ul>
+      <li><b>Use images for style.</b> Banners, section titles in a custom font and dividers are SVG images (see <a href="custom-fonts-in-github-readme.html">custom fonts</a>).</li>
+      <li><b>Think about light mode.</b> Many people browse GitHub in light mode. <a href="github-readme-dark-and-light-mode.html">Serve a light version</a> of each image.</li>
+      <li><b>Describe your images</b> with <code>alt="…"</code> so screen readers can read them.</li>
+      <li><b>Avoid fragile stats cards.</b> Public servers hit rate limits; <a href="github-stats-without-rate-limits.html">generate yours</a> in your own repository.</li>
+    </ul>
+
+    <h2>The fast way</h2>
+    <p>The <a href="../editor.html">Readme Editor</a> does all of the above visually: pick a <a href="../templates.html">template</a>, change texts, fonts and colors with a live preview, then download the files or publish straight to GitHub. Curious how your current profile scores? <a href="../rate.html">Rate it</a>.</p>
+    <p><a class="btn-primary" href="../editor.html">Open the editor</a></p>
+  </main>
+  <div class="ad-slot" data-slot="guides"></div>
+  <!-- @footer -->
+</body>
+</html>

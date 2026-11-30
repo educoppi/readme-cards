@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub README images for dark and light mode (&lt;picture&gt;) · Readme Editor</title>
+  <meta name="description" content="Show a different image in GitHub's dark and light themes with the picture element and prefers-color-scheme. Copy-paste example included.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../lib/page.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+  <main class="prose">
+    <p class="meta"><a href="index.html">Guides</a> · 3 min read</p>
+    <h1>Images that suit dark and light mode</h1>
+    <p>A white title looks sharp on GitHub's dark theme and disappears on the light one. Since a large share of visitors use light mode, every image with transparent parts (titles, dividers, logos) should come in two versions.</p>
+
+    <h2>The &lt;picture&gt; element</h2>
+    <p>GitHub supports the HTML <code>&lt;picture&gt;</code> element in READMEs and, importantly, matches <code>prefers-color-scheme</code> to the <b>GitHub theme the visitor chose</b>, not only to their operating system:</p>
+<pre><code>&lt;picture&gt;
+  &lt;source media="(prefers-color-scheme: dark)" srcset="assets/title-about-me.svg"&gt;
+  &lt;source media="(prefers-color-scheme: light)" srcset="assets/title-about-me-light.svg"&gt;
+  &lt;img src="assets/title-about-me.svg" alt="About me"&gt;
+&lt;/picture&gt;</code></pre>
+    <p>The <code>&lt;img&gt;</code> at the end is the fallback for anything that ignores <code>&lt;source&gt;</code>, and it is where the alternative text lives.</p>
+
+    <h2>What about CSS inside the SVG?</h2>
+    <p>An SVG can carry its own <code>@media (prefers-color-scheme: light)</code> rule. It works, but it follows the visitor's <i>operating system</i> setting, which may not match the GitHub theme. <code>&lt;picture&gt;</code> follows GitHub's theme, so it is the more reliable choice for transparent images. Opaque cards with their own background are fine either way.</p>
+
+    <h2>The older #gh-dark-mode-only trick</h2>
+    <p>Before <code>&lt;picture&gt;</code> was supported, people appended <code>#gh-dark-mode-only</code> or <code>#gh-light-mode-only</code> to image URLs. GitHub has deprecated it in favor of <code>&lt;picture&gt;</code>; prefer the latter for new READMEs.</p>
+
+    <h2>Do it automatically</h2>
+    <p>The <a href="../editor.html">Readme Editor</a> creates the light copy of every title, divider and typing-text image for you and writes the <code>&lt;picture&gt;</code> markup. Use the <b>Dark / Light</b> switch above the preview to check both, and pick a <i>Light mode theme</i> in the Style tab if you want different colors in light mode.</p>
+    <p><a class="btn-primary" href="../editor.html">Try it in the editor</a></p>
+  </main>
+  <div class="ad-slot" data-slot="guides"></div>
+  <!-- @footer -->
+</body>
+</html>

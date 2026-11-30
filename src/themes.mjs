@@ -14,6 +14,11 @@ export const THEMES = {
   'tokyo-night': { name: 'Tokyo Night', dark: true, background: '#1a1b26', text: '#c0caf5', muted: '#7a82ad', accent: '#7aa2f7', glowPrimary: '#bb9af7', glowSecondary: '#7dcfff' },
   catppuccin: { name: 'Catppuccin Mocha', dark: true, background: '#1e1e2e', text: '#cdd6f4', muted: '#a6adc8', accent: '#cba6f7', glowPrimary: '#f5c2e7', glowSecondary: '#89b4fa' },
   gruvbox: { name: 'Gruvbox', dark: true, background: '#282828', text: '#ebdbb2', muted: '#a89984', accent: '#fe8019', glowPrimary: '#fb4934', glowSecondary: '#fabd2f' },
+  medieval: { name: 'Medieval', dark: true, background: '#1b1410', text: '#f3e6c8', muted: '#b39f7e', accent: '#d4a24c', glowPrimary: '#d4a24c', glowSecondary: '#8c2f1e' },
+  arcane: { name: 'Arcane', dark: true, background: '#120d1f', text: '#efe7ff', muted: '#a497c4', accent: '#b77dff', glowPrimary: '#b77dff', glowSecondary: '#3de0c8' },
+  pumpkin: { name: 'Pumpkin', dark: true, background: '#140f0a', text: '#fff1e0', muted: '#b59a7f', accent: '#ff7518', glowPrimary: '#ff7518', glowSecondary: '#8b3dff' },
+  evergreen: { name: 'Evergreen', dark: true, background: '#0c1712', text: '#f1f7f2', muted: '#93ab9c', accent: '#e63946', glowPrimary: '#e63946', glowSecondary: '#2a9d8f' },
+  frost: { name: 'Frost', dark: true, background: '#0b1320', text: '#eaf4ff', muted: '#8ea3bd', accent: '#9bd4ff', glowPrimary: '#9bd4ff', glowSecondary: '#c3b5ff' },
   paper: { name: 'Paper', dark: false, background: '#fbfaf7', text: '#1d1d1f', muted: '#6b6b6b', accent: '#e83151', glowPrimary: '#ff8fa3', glowSecondary: '#7cb8ff' },
   snow: { name: 'Snow', dark: false, background: '#ffffff', text: '#0f172a', muted: '#64748b', accent: '#2563eb', glowPrimary: '#60a5fa', glowSecondary: '#a78bfa' },
   'catppuccin-latte': { name: 'Catppuccin Latte', dark: false, background: '#eff1f5', text: '#4c4f69', muted: '#6c6f85', accent: '#8839ef', glowPrimary: '#ea76cb', glowSecondary: '#1e66f5' },
@@ -37,3 +42,19 @@ export const LAYOUTS = {
 }
 
 export const PATTERNS = ['dots', 'grid', 'none']
+
+/**
+ * Adds themes at runtime (the editor registers the premium pack this way after a license check).
+ * Keys that already exist are left alone, so a pack can never replace a free theme.
+ */
+export function registerThemes(themes = {}) {
+  const added = []
+  for (const [key, value] of Object.entries(themes)) {
+    if (THEMES[key] || !/^[a-z0-9-]+$/.test(key)) continue
+    const keys = ['background', 'text', 'muted', 'accent', 'glowPrimary', 'glowSecondary']
+    if (!keys.every((k) => /^#[0-9a-f]{6}$/i.test(value?.[k] || ''))) continue
+    THEMES[key] = { name: String(value.name || key), dark: value.dark !== false, premium: true, ...Object.fromEntries(keys.map((k) => [k, value[k]])) }
+    added.push(key)
+  }
+  return added
+}

@@ -1,0 +1,33 @@
+/* Rate my GitHub Profile */
+.rate-form { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+.rate-form input { width: 260px; font-size: 16px; padding: 11px 14px; }
+.rate-hero .status { color: var(--muted); min-height: 1.5em; }
+.score-card { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 24px; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--p1) 18%, transparent), transparent 60%), var(--panel); }
+.ring { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 10; }
+.ring .track { stroke: #ffffff12; }
+.ring .bar { stroke: url(#none); stroke: var(--ring, #e83151); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 327; transition: stroke-dashoffset 1.2s cubic-bezier(.22, 1, .36, 1); }
+.ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring-text b { font: 54px/1 'Display', sans-serif; }
+.ring-text span { color: var(--muted); font-weight: 700; letter-spacing: 1px; }
+.score-info { flex: 1; min-width: 260px; }
+.who { display: flex; gap: 12px; align-items: center; }
+.who img { width: 52px; height: 52px; border-radius: 50%; }
+.who h2 { margin: 0; font: 30px/1 'Display', sans-serif; letter-spacing: 1px; }
+.who a { color: var(--muted); font-size: 14px; }
+#verdict { color: #c9c9d4; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rate-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; margin-top: 28px; }
+.rate-grid h3 { font: 24px/1 'Display', sans-serif; letter-spacing: 1px; margin: 0 0 12px; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checks li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--panel); }
+.checks li b { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
+.checks li b small { color: var(--muted); font-weight: 400; margin-left: auto; white-space: nowrap; }
+.checks li p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.checks li.pass b::before { content: '✅ '; }
+.checks li.fail { border-color: #f0b42955; }
+.checks li.fail b::before { content: '⚠️ '; }
+.readme-box { border: 1px solid #3d444d; border-radius: 8px; overflow: hidden; max-height: 720px; overflow-y: auto; }
+.readme-box .gh-md { padding: 24px; }
+@media (max-width: 860px) { .rate-grid { grid-template-columns: 1fr; } }

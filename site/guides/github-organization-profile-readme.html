@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub organization profile README (profile/README.md) · Readme Editor</title>
+  <meta name="description" content="Add a welcome README to your GitHub organization page with the .github repository and profile/README.md. Step by step, with ideas for what to include.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../lib/page.js"></script>
+</head>
+<body>
+  <div class="page-bar"><!-- @header --></div>
+  <main class="prose">
+    <p class="meta"><a href="index.html">Guides</a> · 3 min read</p>
+    <h1>Organization profile README</h1>
+    <p>Companies, open source projects and communities can greet visitors too. An organization profile README shows at the top of your organization's page on GitHub, just like a personal one.</p>
+
+    <h2>Where it lives</h2>
+    <ol>
+      <li>Create a <b>public</b> repository named <code>.github</code> in the organization.</li>
+      <li>Inside it, add the file <code>profile/README.md</code> (note the <code>profile</code> folder).</li>
+      <li>Commit. The organization page now shows it.</li>
+    </ol>
+    <p class="callout">There is also a members-only variant: a <b>private</b> repository named <code>.github-private</code> with <code>profile/README.md</code> is shown only to members of the organization.</p>
+
+    <h2>What to include</h2>
+    <ul>
+      <li><b>One sentence about what you do</b> and for whom.</li>
+      <li><b>Your main projects</b>, with links: a small table works well.</li>
+      <li><b>How to contribute or join</b>: contributing guide, good first issues, jobs page.</li>
+      <li><b>Where to talk</b>: website, Discord, forum, social links.</li>
+    </ul>
+    <p>Images use paths relative to the README, so files in <code>profile/assets/</code> are referenced as <code>assets/banner.svg</code>.</p>
+
+    <h2>Build it visually</h2>
+    <p>In the <a href="../editor.html">Readme Editor</a>, choose <b>README for: Organization README</b> (or start from the <a href="../templates.html">Organization template</a>). The editor puts files in <code>profile/</code> automatically and, after you sign in, publishes to <code>your-org/.github</code>. An organization owner may need to approve the app under <i>Organization settings → Third-party access</i>.</p>
+    <p><a class="btn-primary" href="../editor.html">Create an organization README</a></p>
+  </main>
+  <div class="ad-slot" data-slot="guides"></div>
+  <!-- @footer -->
+</body>
+</html>

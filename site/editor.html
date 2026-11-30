@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor · Readme Editor for GitHub Profile</title>
+  <meta name="description" content="Build your GitHub profile README visually: banners, section titles in any font, dividers, stats and streak cards, with a live preview. Download everything or publish straight to GitHub.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <script type="module" src="editor/app.js"></script>
+</head>
+<body class="editor-page">
+  <div class="page-bar"><!-- @header --></div>
+
+  <div class="ed-toolbar" role="toolbar" aria-label="Project">
+    <label class="tb-field"><span>README for</span>
+      <select id="target" aria-label="README type"></select>
+    </label>
+    <form id="owner-form" class="tb-owner">
+      <input id="owner" type="text" autocomplete="off" spellcheck="false" placeholder="github-username" aria-label="GitHub username or organization">
+      <button type="submit" class="btn small" title="Use your real numbers in the preview">Load my data</button>
+    </form>
+    <input id="repo" type="text" autocomplete="off" spellcheck="false" placeholder="repository-name" aria-label="Repository name" hidden>
+    <div class="tb-spacer"></div>
+    <button type="button" class="icon-btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button type="button" class="icon-btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <a class="btn small" href="templates.html">Templates</a>
+    <button type="button" class="btn small" id="open-import">Import</button>
+    <button type="button" class="btn small" id="download-zip">Download .zip</button>
+    <button type="button" class="btn-primary small-primary" id="publish">Publish to GitHub</button>
+  </div>
+
+  <main class="ed">
+    <aside class="ed-side" aria-label="Blocks and style">
+      <div class="side-tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-pane="blocks">Blocks</button>
+        <button type="button" role="tab" data-pane="style">Style</button>
+      </div>
+
+      <section id="pane-blocks" class="pane">
+        <ol id="blocks" class="blocks" aria-label="README blocks"></ol>
+        <div class="add-wrap">
+          <button type="button" id="add-toggle" class="add-btn" aria-expanded="false">+ Add block</button>
+          <div id="add-menu" class="add-menu" hidden></div>
+        </div>
+      </section>
+
+      <section id="pane-style" class="pane" hidden>
+        <p class="pane-hint">Applies to the banner, titles, dividers and cards.</p>
+        <label class="field"><span>Theme</span><select data-style="theme"></select></label>
+        <label class="field"><span>Light mode theme <small>(shown when the visitor uses GitHub's light theme)</small></span><select data-style="theme_light"></select></label>
+        <label class="field"><span>Title font</span><select data-style="font"></select></label>
+        <div class="field"><span>Accent color</span>
+          <div class="color-row"><input type="color" data-style="accent" aria-label="Accent color"><button type="button" class="link" id="accent-reset">Use the theme's</button></div>
+        </div>
+        <label class="check"><input type="checkbox" data-style="uppercase"> Capital letters in titles</label>
+        <label class="check"><input type="checkbox" data-style="animations"> Animations</label>
+        <label class="check"><input type="checkbox" data-style="madeWith"> “Made with Readme Editor” badge <small>(thank you! 💜)</small></label>
+        <div class="pro-card" id="pro-card">
+          <p class="kicker">Pro</p>
+          <p id="pro-text">Premium themes and templates: Royal Gold, Dragonfire, Astral, Cyber Noir…</p>
+          <button type="button" class="btn small" id="pro-open">Unlock Pro</button>
+        </div>
+        <button type="button" class="link danger" id="reset-project">Start over (empty README)</button>
+      </section>
+    </aside>
+
+    <section class="ed-preview" aria-label="Preview">
+      <div class="pv-bar">
+        <div class="seg" role="tablist" aria-label="View">
+          <button type="button" class="on" data-view="preview">Preview</button>
+          <button type="button" data-view="markdown">Markdown</button>
+        </div>
+        <div class="seg" role="group" aria-label="GitHub theme">
+          <button type="button" class="on" data-mode="dark">Dark</button>
+          <button type="button" data-mode="light">Light</button>
+        </div>
+        <div class="seg" role="group" aria-label="Screen">
+          <button type="button" class="on" data-device="desktop">Desktop</button>
+          <button type="button" data-device="mobile">Mobile</button>
+        </div>
+        <label class="check exact" title="Render with GitHub's own Markdown API (60 requests per hour without signing in)"><input type="checkbox" id="exact"> Exact GitHub render</label>
+      </div>
+      <div class="pv-stage" id="stage">
+        <div class="pv-frame" id="frame">
+          <div class="pv-head"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.75A.75.75 0 01.75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0111.006 1h4.245a.75.75 0 01.75.75v10.5a.75.75 0 01-.75.75h-4.507a2.25 2.25 0 00-1.591.659l-.622.621a.75.75 0 01-1.06 0l-.622-.621A2.25 2.25 0 005.258 13H.75a.75.75 0 01-.75-.75zm7.251 10.324l.004-5.073-.002-2.253A2.25 2.25 0 005.003 2.5H1.5v9h3.757a3.75 3.75 0 011.994.574zM8.755 4.75l-.004 7.322a3.752 3.752 0 011.992-.572H14.5v-9h-3.495a2.25 2.25 0 00-2.25 2.25z"/></svg><span id="pv-path">README.md</span></div>
+          <article id="readme" class="gh-md"></article>
+          <pre id="md-out" class="md-out" hidden></pre>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ed-files" aria-label="Repository files">
+      <h3>Files in your repository</h3>
+      <p class="repo-line" id="repo-line"></p>
+      <ul id="files" class="files"></ul>
+      <p class="files-total" id="files-total"></p>
+      <div id="warnings" class="warnings"></div>
+      <div class="side-cta">
+        <a href="rate.html">How good is your profile? <b>Rate it →</b></a>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="import-dialog" class="modal">
+    <div class="modal-box">
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+      <h2>Import a README</h2>
+      <p>Start from what you already have. A README made here reopens exactly as you left it.</p>
+      <div class="imp-tabs seg" role="tablist">
+        <button type="button" class="on" data-imp="github">From GitHub</button>
+        <button type="button" data-imp="paste">Paste Markdown</button>
+        <button type="button" data-imp="file">Open file</button>
+      </div>
+      <div data-imp-pane="github">
+        <label class="field"><span>Username (or organization)</span><input id="imp-user" type="text" spellcheck="false" placeholder="octocat"></label>
+        <label class="field" id="imp-repo-field" hidden><span>Repository</span><input id="imp-repo" type="text" spellcheck="false" placeholder="my-project"></label>
+      </div>
+      <div data-imp-pane="paste" hidden>
+        <label class="field"><span>Markdown</span><textarea id="imp-md" rows="10" placeholder="# Hi there 👋"></textarea></label>
+      </div>
+      <div data-imp-pane="file" hidden>
+        <label class="field"><span>README.md or .readme-editor.json</span><input id="imp-file" type="file" accept=".md,.markdown,.json,.txt,text/markdown,application/json"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="imp-titles" checked> Turn headings into styled section titles</label>
+      <div class="row"><button type="button" class="btn-primary" id="imp-go">Import</button><span class="status" id="imp-status"></span></div>
+    </div>
+  </dialog>
+
+  <dialog id="publish-dialog" class="modal">
+    <div class="modal-box" id="publish-box"></div>
+  </dialog>
+
+  <dialog id="file-dialog" class="modal wide">
+    <div class="modal-box">
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+      <h2 id="fv-name"></h2>
+      <p id="fv-note" class="fv-note"></p>
+      <div id="fv-body"></div>
+      <div class="row"><button type="button" class="btn" id="fv-download">Download this file</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
